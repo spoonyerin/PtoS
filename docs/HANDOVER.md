@@ -650,20 +650,22 @@ e5는 추가 데이터를 넣으면 신호 임계값이 올라가(0.631 → 0.81
 
 - **한계:** 정상 32건(오탐 1건 = 3%p), 사기 2건 빼고 사기는 모두 공개 사례다. 사례 문서의 문자 다수는 가린 주소를 자리표시 주소로 바꿨다. 정상 문자는 몇 사람의 휴대폰에서 나왔고 대학 안내 문자가 많다. 옮겨 적으며 내용은 봤지만 규칙·모델·임계값에는 쓰지 않았다.
 
-### 링크 요구 단독 문자를 모델 판단에 맡김 (종합 정책 v3, `rules-model-dev-v10`, dev, 2026-11-29)
+### 링크 요구 단독 문자를 모델 판단에 맡기는 시험 (종합 정책 v3, `rules-model-dev-v10`, 2026-11-29, **같은 날 되돌림**)
 
-**(dev, 임계값을 고를 때 쓴 자료를 일부 포함, 탐지 성능 주장 아님. 미커밋 변경)** test-3 정상 오탐 7건 중 5건이 규칙의 링크 단독 의심이었다. 행동 요구가 링크뿐인 의심 문자는 모델이 점수를 낸 경우에만 모델 판단에 맡긴다(의심 `LINK_REQUEST_MODEL_SIGNAL` / 정보 부족 `LINK_REQUEST_ONLY`). 모델이 없거나 실패하면 규칙 결과(의심)를 유지한다. 규칙 코드와 `rules-reputation-dev-v9`는 그대로다. 정책·표는 [MODEL_POLICY.md](MODEL_POLICY.md) “링크 요구 단독 문자”.
+**(dev, 임계값을 고를 때 쓴 자료를 일부 포함, 탐지 성능 주장 아님. 커밋 `72c6ff3`에서 시험, 이후 v2로 되돌림)** test-3 정상 오탐 7건 중 5건이 규칙의 링크 단독 의심이었다. 행동 요구가 링크뿐인 의심 문자는 모델이 점수를 낸 경우에만 모델 판단에 맡긴다(의심 `LINK_REQUEST_MODEL_SIGNAL` / 정보 부족 `LINK_REQUEST_ONLY`). 모델이 없거나 실패하면 규칙 결과(의심)를 유지한다. 규칙 코드와 `rules-reputation-dev-v9`는 그대로다. 정책·표는 [MODEL_POLICY.md](MODEL_POLICY.md) “링크 요구 단독 문자”.
 
 - dev(규칙 v9 + v3 모델): 실제 문자 dev 사기 경고 48 → 46/50, 정상 오탐 16 → 5/93. eval-v2.1 dev 사기 경고 249 → 228/258, 정상 오탐 12 → 3/241. 사기 → 정상 0, 정상 → 위험 0.
 - 사용자가 판단을 위임해 실제 문자 기준 균형이 나은 쪽(v3)을 채택했다(임시, 팀 확정 필요). test-3는 이미 본 시험지라 이 변경의 효과는 test-4로 확인한다.
-- 코드: `backend/app/model_policy.py`(`link_only`, `combine_model`), `backend/app/analyzers.py`(`CompositeAnalyzer.VERSION = rules-model-dev-v10`). 테스트: `backend/tests/test_link_only_model.py`(가짜 모델 9개). 백엔드 테스트 1,173 통과, `export_openapi.py --check` 통과(API 스키마 변경 없음, `policy_reason` 새 값 2개).
+- **참고용 재측정(test-3, 독립 검증 아님):** 이 변경은 test-3의 오탐을 보고 만들었으므로 같은 시험지로 다시 잰 값은 성능 주장에 쓰지 않는다. 사용자 실행(2026-11-29 03:27, 커밋 `72c6ff3`, 리포트의 “작업 트리 변경 있음”은 추적하지 않는 파일 때문, 시험지 SHA-256 일치, 리포트 `reports/final-test/test3-rerun-v10-rules-model.md`): `rules+model` v10 사기 경고 29/41 = 0.707(0.56~0.82), 정상 오탐 3/32 = 0.094(0.03~0.24), 사기 → 정상 0, 정상 → 위험 0. 종합 v2(34/41, 7/32)와 비교해 정상 오탐 4건이 줄고 사기 경고 5건이 줄었다. 놓친 사기 5건은 모두 `LINK_REQUEST_ONLY`(공개 사례 문서의 짧은 링크 문자)다. 균형 정확도는 0.805 → 0.807로 거의 같다. dev(실제 사기 50건 중 2건 손실)보다 사기 손실이 컸다.
+- 시험한 코드: `backend/app/model_policy.py`(`link_only`, `combine_model`), `backend/app/analyzers.py`(`CompositeAnalyzer.VERSION = rules-model-dev-v10`), 테스트 `backend/tests/test_link_only_model.py`(가짜 모델 9개). 커밋 `72c6ff3`에 남아 있다.
+- **되돌림(사용자 결정, 2026-11-29):** 재측정에서 균형은 거의 같고 사기 손실이 dev보다 컸다. 고령자 서비스에서 사기를 놓치는 쪽을 더 무겁게 보고, 공식 test-3 수치(종합 v2)와 서버 설정을 일치시키려고 종합 정책 v2(`rules-model-dev-v9`)로 되돌렸다. 코드·테스트·`AGENTS.md`·`README.md`는 `b394cd8` 상태로 돌렸고, 이 절과 MODEL_POLICY.md에 시험 기록만 남겼다. 새 시험지가 생기면 다시 비교한다.
 
-### 현재 상태 (2026-11-26)
+### 현재 상태 (2026-11-29)
 
 | 항목 | 값 |
 | --- | --- |
-| 브랜치 | `feat/real-dev-v2` |
-| `analysis_version` | `rules-reputation-dev-v9`(`RuleBasedAnalyzer`) / `rules-model-dev-v10`(API 응답, 2026-11-29 종합 정책 v3: 링크 요구 단독 문자는 모델 판단). API 스키마는 v7과 같다 |
+| 브랜치 | `feat/link-only-model`(종합 v3 시험 후 되돌림) ← `feat/real-dev-v2` |
+| `analysis_version` | `rules-reputation-dev-v9`(`RuleBasedAnalyzer`) / `rules-model-dev-v9`(API 응답, 종합 정책 v2). API 스키마는 v7과 같다 |
 | 규칙 버전 | `rules-dev-v9`(`docs/RULE_POLICY.md`, 임시, 팀 확정 필요) |
 | 서버 모델 폴더 | `koelectra-small-ft-v3`(finetune-v3로 미세조정, 저장소 밖 `C:/_Coding/ptos-eval/ptos-eval/models/`). 쓰려면 `backend/requirements-embedding.txt` 설치 후 `PTOS_MODEL_PATH`에 이 폴더를 준다. 모델 파일은 커밋하지 않고 팀 내부로만 공유한다 |
 | 임계값 | 신호 0.99938, 정상 0.000469(dev-v3-combined 점수, 정상 신호 2% 허용). 임시, 팀 확정 필요 |

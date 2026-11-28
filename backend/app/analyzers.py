@@ -14,7 +14,7 @@ from .llm_policy import SENT_NOTICE, LlmScope, combine_llm, limitation_for, shou
 from .llm_review import LlmReview, LlmReviewer, mask_for_llm
 from .model_adapter import ModelState, prepare_model_text
 from .model_policy import (
-    BASE_LIMITATION, MODEL_LIMITATIONS, NORMAL_ACTIONS, STAGE_STATUS, ModelOutcome, combine_model, link_only, normal_eligible,
+    BASE_LIMITATION, MODEL_LIMITATIONS, NORMAL_ACTIONS, STAGE_STATUS, ModelOutcome, combine_model, normal_eligible,
 )
 from .url_reputation import DisconnectedReputationProvider, UrlReputationProvider
 
@@ -108,7 +108,7 @@ class CompositeAnalyzer:
     모델 단계가 없거나 실패하면 규칙 결과와 근거를 그대로 두고 analysis_stages와 limitations에만 표시한다.
     """
 
-    VERSION = "rules-model-dev-v10"
+    VERSION = "rules-model-dev-v9"
 
     def __init__(self, rules: RuleBasedAnalyzer, model_state: ModelState, model_timeout: float = 1.0,
                  llm: LlmReviewer | None = None, llm_scope: LlmScope = "model_uncertain", llm_timeout: float = 3.0):
@@ -158,8 +158,7 @@ class CompositeAnalyzer:
         reputation_stage = next(stage.status for stage in result.analysis_stages if stage.name == "url_reputation")
         eligible = normal_eligible(result.risk_level, result.input_assessment.status, {e.rule_id for e in result.evidence},
                                    bool(result.urls), reputation_stage)
-        level, reason, explanation = combine_model(result.risk_level, result.policy_reason, result.explanation, outcome, eligible,
-                                                   link_only(result.risk_level, result.policy_reason, result.evidence))
+        level, reason, explanation = combine_model(result.risk_level, result.policy_reason, result.explanation, outcome, eligible)
         actions = result.action_guidance
         if level == RiskLevel.NORMAL and not result.evidence:
             actions = NORMAL_ACTIONS
