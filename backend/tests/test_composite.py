@@ -11,7 +11,7 @@ from app.analyzers import CompositeAnalyzer, RuleBasedAnalyzer
 from app.contracts import AnalysisInput, RiskLevel
 from app.main import create_app
 from app.model_adapter import URL_PLACEHOLDER, ModelState
-from app.model_policy import BASE_LIMITATION, MODEL_LIMITATIONS, MODEL_SIGNAL_EXPLANATION
+from app.model_policy import BASE_LIMITATION, MODEL_LIMITATIONS, MODEL_SIGNAL_EXPLANATION, RULE_SIGNAL_MODEL_QUIET, model_limitation
 from app.rule_templates import HEADINGS
 from app.url_reputation import DisconnectedReputationProvider
 
@@ -79,7 +79,7 @@ def test_model_only_raises_insufficient_to_suspicious(text, score, level, reason
     assert result.analysis_version == "rules-model-dev-v8"
     flagged = score >= model.threshold
     assert (MODEL_SIGNAL_EXPLANATION in result.explanation) is flagged
-    assert result.limitations[:2] == [BASE_LIMITATION, MODEL_LIMITATIONS["flagged" if flagged else "not_flagged"]]
+    assert result.limitations[:2] == [BASE_LIMITATION, model_limitation("flagged" if flagged else "not_flagged", level)]
     assert not any("경량 모델" in line or "학습" in line for line in [result.explanation, *result.limitations])
 
 
@@ -173,3 +173,15 @@ def test_api_model_signal_only_response():
     assert body["risk_level"] == "suspicious" and body["policy_reason"] == "MODEL_SIGNAL_ONLY"
     assert body["confidence"] is None and body["evidence"] == []
     assert body["analysis_stages"][1] == {"name": "lightweight_model", "status": "completed"}
+
+
+@pytest.mark.parametrize("text,level", [(DANGEROUS, RiskLevel.DANGEROUS), (SUSPICIOUS, RiskLevel.SUSPICIOUS)])
+@pytest.mark.parametrize("score", [0.0, 0.3])  # 0.0: clear(정상 임계값 0.1 미만), 0.3: not_flagged
+def test_rule_signal_with_quiet_model_does_not_say_no_similarity(text, level, score):
+    """규칙이 의심·위험을 찾았는데 모델이 조용하면 '비슷한 점을 찾지 못했어요' 대신 판단 기준을 알린다. 판정은 그대로다."""
+    model = FakeModel(score)
+    model.normal_threshold = 0.1
+    result = run(loaded(model), text)
+    assert result.risk_level == level
+    assert result.limitations[:2] == [BASE_LIMITATION, RULE_SIGNAL_MODEL_QUIET]
+    assert MODEL_LIMITATIONS["clear"] not in result.limitations and MODEL_LIMITATIONS["not_flagged"] not in result.limitations
