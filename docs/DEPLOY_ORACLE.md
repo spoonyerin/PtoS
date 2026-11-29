@@ -112,7 +112,7 @@ scp -i <키 파일> -r <내 PC의 모델 폴더> ubuntu@<IP>:/tmp/ptos-model
 ssh -i <키 파일> ubuntu@<IP> "sudo mv /tmp/ptos-model /opt/ptos-model && sudo chmod -R a+rX /opt/ptos-model"
 ```
 
-`/etc/ptos/ptos.env`에 `PTOS_MODEL_PATH=/opt/ptos-model/manifest.json`을 넣고 `setup_server.sh`를 한 번 더 실행하면 torch·transformers(CPU)를 설치해요.
+`/etc/ptos/ptos.env`에 `PTOS_MODEL_PATH=/opt/ptos-model`을 넣고 `setup_server.sh`를 한 번 더 실행하면 torch·transformers(CPU)를 설치해요.
 ARM 서버에서 설치·로드가 되는지는 **아직 확인하지 않았어요.** 로드에 실패해도 서버는 규칙 결과만으로 동작해요(`analysis_stages`의 모델 단계가 `unavailable`).
 
 ## 8. 휴대폰에서 확인 (발표 전에 꼭)
