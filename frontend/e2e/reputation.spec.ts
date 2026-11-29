@@ -11,15 +11,15 @@ test('e2e 백엔드는 URL 평판 외부 조회를 하지 않는다', async ({ r
   expect(body.urls[0].reputation.provider).toBeNull()
   expect(body.analysis_stages[2]).toEqual({ name: 'url_reputation', status: 'not_connected' })
   const ready = await request.get('/api/v1/health/ready')
-  expect(await ready.json()).toEqual({ status: 'ready', mode: 'rules', url_reputation: 'off', llm_review: 'off' })
+  expect(await ready.json()).toMatchObject({ status: 'ready', mode: 'rules', url_reputation: 'off', llm_review: 'off', push: 'off' })
 })
 
-const NOTICE = '주소에서 만든 일부 정보(해시)만 Google로 전송돼요.'
+const NOTICE = '주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.'
 const ADVISORY = 'https://developers.google.com/safe-browsing/v4/advisory'
 
 test('실제 백엔드(꺼짐)에서는 전송 안내를 숨긴다', async ({ page }) => {
   await page.goto('/#text')
-  await expect(page.getByText(/URL 평판 조회는 꺼져 있으며/)).toBeVisible()
+  await expect(page.getByText(/대조하는 기능은 지금 꺼져 있어요/)).toBeVisible()
   await expect(page.getByText(NOTICE)).toHaveCount(0)
 })
 
@@ -32,7 +32,7 @@ for (const [name, handler] of [
     await page.goto('/#text')
     const notice = page.getByRole('note').filter({ hasText: NOTICE })
     await expect(notice).toContainText(NOTICE)
-    await expect(notice).toContainText('주소를 그대로 보내지 않고')
+    await expect(notice).toContainText('링크 주소는 그대로 보내지 않아요')
     // 새 화면에는 입력 방식 라디오가 없다. 홈 메뉴로 링크·사진 확인 화면에 들어간다.
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '링크 확인하기' }).click()

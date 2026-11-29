@@ -75,7 +75,7 @@ for (const item of cases) {
     ).toBeVisible()
     await page.locator('.result-details > summary').click()
     await expect(
-      page.getByText('규칙 기반 개발 버전', { exact: true }),
+      page.getByText('결과는 안전을 보장하지 않아요.', { exact: true }),
     ).toHaveCount(1)
     await expect(
       page.getByRole('heading', { name: '이렇게 행동하세요' }),

@@ -38,7 +38,7 @@ test('조건 확인 전 보류 상태와 개발 호출 예산을 구분한다', 
   limited.reputation.reason = 'local_limit'
   render(<UrlResults urls={[held, limited]} />)
   expect(screen.getByText(/외부 조회가 꺼져 있어요/)).toBeVisible()
-  expect(screen.getByText(/개발용 로컬 호출 예산/)).toBeVisible()
+  expect(screen.getByText(/주소 확인 횟수를 모두 써서/)).toBeVisible()
 })
 
 test.each([

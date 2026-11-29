@@ -1,5 +1,7 @@
 # PtoS · 규칙 분석·URL 평판 어댑터·스크린샷 OCR
 
+> **`feat/family-share-ui`:** 최신 UI와 실제 API를 하나의 화면으로 통일했습니다. 개발·배포 모두 같은 화면을 사용하며 백엔드가 필요합니다. 미구현 기능과 동작 범위는 [통합 안내](docs/FAMILY_SHARE_UI_PREVIEW.md)를 보세요.
+
 문자 또는 URL을 입력하면 FastAPI가 규칙 기반 위험 신호와 URL 형식·평판 연결 상태를 반환합니다. 스크린샷은 **미리보기 → OCR → 사용자 확인·수정 → 명시적인 확인 후 분석**을 거칩니다. OCR 직후 자동 위험 분석하지 않습니다. React/TypeScript 화면과 Python/FastAPI 분석기를 한 저장소에서 관리합니다.
 
 > **규칙 기반 개발 버전**입니다. 경량 모델은 TF-IDF 기준선만 선택적으로 연결하며(모델 파일을 직접 학습해 `PTOS_MODEL_PATH`로 줄 때만), URL 평판 조회(Google Safe Browsing)는 기본으로 꺼져 있고 백엔드 환경 변수로 직접 켤 때만 동작합니다. 신원·사기 여부를 확정하거나 안전을 보장하지 않습니다. `confidence`는 항상 `null`입니다. 실제 개인정보 대신 연습용 문장을 입력하세요.
@@ -13,6 +15,8 @@
 ## 가족에게 공유
 
 분석 결과에서 **가족에게 공유 → 내용 확인 → 공유할 앱 선택 / 복사하기**로 진행합니다. 공유 문구는 결과 설명·위험 요소·대응 방법으로 구성하고 입력 원문, 근거 구절, 사용자 URL과 요청 식별자는 포함하지 않습니다. Google 경고가 있는 항목은 공식 Advisory 출처를 유지합니다. 서버 저장이나 자동 전송은 없습니다.
+
+가족 보호(발표 시연 한정)를 켠 서버에서는 연결한 가족에게 앱 안에서 위험 단계와 위험 요소만 보내고 의견을 받을 수 있습니다. 켜는 방법, 저장 항목과 한계는 [docs/FAMILY_SHARE.md](docs/FAMILY_SHARE.md), 시연 서버 배포는 [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md)를 보세요.
 
 - 앱 선택은 HTTPS 또는 localhost에서 브라우저의 Web Share API를 사용합니다. 설치 앱·운영체제·브라우저에 따라 앱 목록과 화면이 다릅니다.
 - 미지원 환경에서는 복사하기를 사용합니다. 복사 권한이 없으면 미리보기 텍스트를 선택해 수동으로 복사할 수 있습니다.
@@ -168,7 +172,7 @@ Codespaces는 해당 환경의 전달 호스트만 허용합니다. `allowedHost
 { "input_type": "text", "content": "은행 담당자입니다. 인증번호를 알려주세요." }
 ```
 
-응답은 `request_id`, `risk_level`, `confidence: null`, `risk_factors`, `explanation`, `action_guidance`, `limitations`, `analysis_version: rules-model-dev-v8`, `analysis_mode: rules`(모델이 함께 돌아도 계약상 `rules`, 알려진 한계), `is_demo: false`와 다음을 포함합니다.
+응답은 `request_id`, `risk_level`, `confidence: null`, `risk_factors`, `explanation`, `action_guidance`, `limitations`, `analysis_version: rules-model-dev-v9`, `analysis_mode: rules`(모델이 함께 돌아도 계약상 `rules`, 알려진 한계), `is_demo: false`와 다음을 포함합니다.
 
 - `evidence`: 코드·표시 이름·규칙 ID·`source: rule | url_reputation`·원문 구절·`start`/`end`. URL 근거는 검증된 전체 해시와 위협 유형 일치가 있어야 하며 기본 미연결 앱에서는 생성하지 않습니다. 좌표는 원문 유니코드 코드포인트의 시작 포함·끝 제외입니다. JS에서는 `Array.from(content).slice(start, end)`가 같은 구절이어야 합니다. 현재 화면은 좌표로 강조하지 않고 받은 구절을 그대로 표시합니다.
 - `input_assessment`: `action_identified` / `sentence_present` / `fragment` / `url_only`와 이유. 글자 수만으로 충분성을 정하지 않습니다.

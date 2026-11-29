@@ -4,7 +4,7 @@ import App from '../App'
 import { LLM_REVIEW_NOTICE } from '../components/LlmReviewNotice'
 import { ServiceStatusProvider } from './useServiceStatus'
 
-const NOTICE = 'URL 확인 기능이 켜져 있어요. 주소를 그대로 보내지 않고, 주소에서 만든 일부 정보(해시)만 Google로 전송돼요.'
+const NOTICE = '링크 주소는 그대로 보내지 않아요. 주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.'
 
 beforeEach(() => {
   history.replaceState(null, '', '/#text')
@@ -29,7 +29,7 @@ function ready(url_reputation: unknown, llm_review: unknown = 'off') {
 test('켜짐이면 문자·URL 입력 화면에 전송 안내를 보인다', async () => {
   const fetchMock = ready('live')
   renderWith(fetchMock)
-  await screen.findByText(/URL 평판 조회\(Google Safe Browsing\)는 켜져 있지만/)
+  await screen.findByText(/Google 위험 사이트 목록과도 대조해요/)
   expect(screen.getByRole('note')).toHaveTextContent(NOTICE)
   expect(fetchMock).toHaveBeenCalledWith('/api/v1/health/ready', expect.objectContaining({ cache: 'no-store' }))
   await openPage('링크 확인하기')
@@ -38,7 +38,7 @@ test('켜짐이면 문자·URL 입력 화면에 전송 안내를 보인다', asy
 
 test('꺼짐이 확인되면 안내를 숨긴다', async () => {
   renderWith(ready('off'))
-  await screen.findByText(/URL 평판 조회는 꺼져 있으며/)
+  await screen.findByText(/대조하는 기능은 지금 꺼져 있어요/)
   expect(screen.queryByRole('note')).toBeNull()
   expect(screen.queryByText(NOTICE)).toBeNull()
 })
@@ -54,19 +54,19 @@ test.each([
   // 확인에 실패하면 두 안내(주소 해시 전송, 추가 검토 전송)를 모두 보인다.
   expect(screen.getByText(NOTICE)).toBeInTheDocument()
   expect(screen.getByText(LLM_REVIEW_NOTICE)).toBeInTheDocument()
-  expect(screen.getByText(/URL 평판 조회가 켜져 있는지 확인하지 못했으며/)).toBeInTheDocument()
+  expect(screen.getByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).toBeInTheDocument()
 })
 
 test('스크린샷 업로드 화면에는 전송 안내가 없다', async () => {
   renderWith(ready('live'))
-  await screen.findByText(/켜져 있지만/)
+  await screen.findByText(/Google 위험 사이트 목록과도 대조해요/)
   await openPage('사진으로 확인하기')
   expect(screen.queryByRole('note')).toBeNull()
 })
 
 test.each([
-  ['live', /URL 평판 조회\(Google Safe Browsing\)는 켜져 있지만/],
-  ['off', /URL 평판 조회는 꺼져 있으며/],
+  ['live', /Google 위험 사이트 목록과도 대조해요/],
+  ['off', /대조하는 기능은 지금 꺼져 있어요/],
 ])('홈 하단 안내는 서버 상태(%s)에 맞춰 바뀌고 고정된 미연결 문구가 없다', async (status, expected) => {
   history.replaceState(null, '', '/')
   renderWith(ready(status))
@@ -76,14 +76,14 @@ test.each([
 
 test('추가 검토가 켜져 있으면 문자 입력 화면에 가린 문장 전송 안내를 보인다', async () => {
   renderWith(ready('off', 'live'))
-  await screen.findByText(/URL 평판 조회는 꺼져 있으며/)
+  await screen.findByText(/대조하는 기능은 지금 꺼져 있어요/)
   expect(screen.getByRole('note')).toHaveTextContent(LLM_REVIEW_NOTICE)
   expect(screen.queryByText(NOTICE)).toBeNull()
 })
 
 test('추가 검토가 꺼져 있다고 확인되면 그 안내를 숨긴다', async () => {
   renderWith(ready('live', 'off'))
-  await screen.findByText(/켜져 있지만/)
+  await screen.findByText(/Google 위험 사이트 목록과도 대조해요/)
   expect(screen.queryByText(LLM_REVIEW_NOTICE)).toBeNull()
   expect(screen.getByRole('note')).toHaveTextContent(NOTICE)
 })

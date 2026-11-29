@@ -20,7 +20,7 @@ NORMAL_ACTIONS = ["지금은 따로 조치하지 않아도 돼요. 다만 돈·�
                   "확실하지 않다면 직접 확인한 공식 연락처로 확인하세요."]
 
 MODEL_SIGNAL_EXPLANATION = "문장 전체가 사기 문자에서 자주 보이는 표현과 비슷해요. 어떤 부분 때문인지는 알 수 없고, 사기라고 확정한 것은 아니에요."
-BASE_LIMITATION = "규칙 기반 개발 버전: 결과는 안전을 보장하지 않아요."
+BASE_LIMITATION = "결과는 안전을 보장하지 않아요."
 # 화면에 보이는 문장이라 내부 용어 대신 쉬운 말로 쓴다.
 MODEL_LIMITATIONS: dict[ModelOutcome, str] = {
     "flagged": "문장 전체 비교는 참고용이에요. 어떤 부분 때문인지 알려주지 않고, 잘못 경고할 수 있어요.",
@@ -32,6 +32,17 @@ MODEL_LIMITATIONS: dict[ModelOutcome, str] = {
     "error": "문장 전체 비교 중 문제가 생겨 규칙 결과만 보여드려요.",
     "not_applicable": "주소만 입력해서 문장 전체 비교는 하지 않았어요.",
 }
+# 규칙이 이미 의심·위험을 찾았는데 문장 전체 비교에서 눈에 띈 점이 없을 때. "비슷한 점을 찾지 못했어요"만 보이면
+# 위험 판정과 어긋나 보이므로, 판정은 찾은 위험 신호를 기준으로 했다는 사실을 함께 알린다(판정은 바꾸지 않는다).
+RULE_SIGNAL_MODEL_QUIET = "문장 전체 비교에서는 따로 눈에 띈 점이 없었지만, 위에서 찾은 위험 신호를 기준으로 판단했어요."
+
+
+def model_limitation(outcome: ModelOutcome, level: RiskLevel) -> str:
+    if outcome in ("clear", "not_flagged") and level in (RiskLevel.SUSPICIOUS, RiskLevel.DANGEROUS):
+        return RULE_SIGNAL_MODEL_QUIET
+    return MODEL_LIMITATIONS[outcome]
+
+
 STAGE_STATUS: dict[ModelOutcome, str] = {
     "flagged": "completed", "not_flagged": "completed", "clear": "completed", "not_configured": "not_connected",
     "load_failed": "unavailable", "timeout": "unavailable", "error": "unavailable", "not_applicable": "not_applicable",

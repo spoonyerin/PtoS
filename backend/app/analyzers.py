@@ -14,12 +14,12 @@ from .llm_policy import SENT_NOTICE, LlmScope, combine_llm, limitation_for, shou
 from .llm_review import LlmReview, LlmReviewer, mask_for_llm
 from .model_adapter import ModelState, prepare_model_text
 from .model_policy import (
-    BASE_LIMITATION, MODEL_LIMITATIONS, NORMAL_ACTIONS, STAGE_STATUS, ModelOutcome, combine_model, normal_eligible,
+    BASE_LIMITATION, NORMAL_ACTIONS, STAGE_STATUS, ModelOutcome, combine_model, model_limitation, normal_eligible,
 )
 from .url_reputation import DisconnectedReputationProvider, UrlReputationProvider
 
 
-RULES_ONLY_LIMITATION = "규칙 기반 개발 버전: 경량 모델의 문맥 분석은 아직 없어요. 결과는 안전을 보장하지 않아요."
+RULES_ONLY_LIMITATION = "문장 전체 비교 없이 규칙으로만 확인했어요. 결과는 안전을 보장하지 않아요."
 
 
 class Analyzer(Protocol):
@@ -90,7 +90,7 @@ class RuleBasedAnalyzer:
             risk_level=level, confidence=None,
             risk_factors=list(dict.fromkeys(item.label for item in evidence)),
             explanation=explanation, action_guidance=actions,
-            limitations=limitations, analysis_version="rules-reputation-dev-v8",
+            limitations=limitations, analysis_version="rules-reputation-dev-v9",
             evidence=evidence, input_assessment=scan.assessment,
             analysis_stages=[
                 AnalysisStage(name="rules", status="completed"),
@@ -108,7 +108,7 @@ class CompositeAnalyzer:
     모델 단계가 없거나 실패하면 규칙 결과와 근거를 그대로 두고 analysis_stages와 limitations에만 표시한다.
     """
 
-    VERSION = "rules-model-dev-v8"
+    VERSION = "rules-model-dev-v9"
 
     def __init__(self, rules: RuleBasedAnalyzer, model_state: ModelState, model_timeout: float = 1.0,
                  llm: LlmReviewer | None = None, llm_scope: LlmScope = "model_uncertain", llm_timeout: float = 3.0):
@@ -162,7 +162,7 @@ class CompositeAnalyzer:
         actions = result.action_guidance
         if level == RiskLevel.NORMAL and not result.evidence:
             actions = NORMAL_ACTIONS
-        limitations = [BASE_LIMITATION, MODEL_LIMITATIONS[outcome], *(text for text in result.limitations if text != RULES_ONLY_LIMITATION)]
+        limitations = [BASE_LIMITATION, model_limitation(outcome, level), *(text for text in result.limitations if text != RULES_ONLY_LIMITATION)]
         stages = [stage if stage.name != "lightweight_model" else AnalysisStage(name="lightweight_model", status=STAGE_STATUS[outcome])
                   for stage in result.analysis_stages]
         # 조건부 추가 검토: 규칙과 모델을 모두 본 뒤, 판단하기 어려운 경우에만 호출한다. 실패해도 앞의 결과와 근거는 그대로다.

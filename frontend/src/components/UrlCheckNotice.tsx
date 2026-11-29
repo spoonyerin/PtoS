@@ -4,6 +4,6 @@ import { useUrlReputationStatus } from '../hooks/useServiceStatus'
 export function UrlCheckNotice() {
   if (useUrlReputationStatus() === 'off') return null
   return <p className="hint url-check-notice" role="note">
-    URL 확인 기능이 켜져 있어요. 주소를 그대로 보내지 않고, 주소에서 만든 일부 정보(해시)만 Google로 전송돼요.
+    링크 주소는 그대로 보내지 않아요. 주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.
   </p>
 }
