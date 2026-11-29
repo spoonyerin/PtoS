@@ -6,6 +6,9 @@ import { VoiceGuide } from './VoiceGuide'
 import { GoogleAdvisory, isGoogleEvidence } from './GoogleAdvisory'
 import { factorDisplay, resultDescriptions } from '../resultPresentation'
 
+// 결과 맨 아래 고지. 서버 제한 문장과 같으면 상세 안에서 한 번 더 보여 주지 않는다.
+const DISCLAIMER = '결과는 안전을 보장하지 않아요.'
+
 export function AnalysisResult({
   result,
   children,
@@ -144,14 +147,12 @@ export function AnalysisResult({
           </ol>
         </div>
         <div className="result-limitations">
-          {result.limitations.map((text) => (
+          {result.limitations.filter((text) => text !== DISCLAIMER).map((text) => (
             <p key={text}>{text}</p>
           ))}
         </div>
       </details>
-      <p className="result-disclaimer">
-        결과는 안전을 보장하지 않아요.
-      </p>
+      <p className="result-disclaimer">{DISCLAIMER}</p>
     </section>
   )
 }

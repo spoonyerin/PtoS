@@ -31,7 +31,7 @@ def test_input_drives_rule_results(client, text, level):
     assert body["analysis_mode"] == "rules"
     assert body["confidence"] is None
     assert body["explanation"] and body["action_guidance"]
-    assert "규칙 기반 개발 버전" in body["limitations"][0]
+    assert body["limitations"][0] == "결과는 안전을 보장하지 않아요."
     assert "규칙 결과만" in body["limitations"][1]
     assert body["analysis_version"] == "rules-model-dev-v8"
     assert body["analysis_stages"][1] == {"name": "lightweight_model", "status": "not_connected"}

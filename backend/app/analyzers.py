@@ -19,7 +19,7 @@ from .model_policy import (
 from .url_reputation import DisconnectedReputationProvider, UrlReputationProvider
 
 
-RULES_ONLY_LIMITATION = "규칙 기반 개발 버전: 경량 모델의 문맥 분석은 아직 없어요. 결과는 안전을 보장하지 않아요."
+RULES_ONLY_LIMITATION = "문장 전체 비교 없이 규칙으로만 확인했어요. 결과는 안전을 보장하지 않아요."
 
 
 class Analyzer(Protocol):
