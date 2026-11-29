@@ -327,7 +327,7 @@ export default function App() {
               </label>
             ) : (
               <p>
-                규칙 기반 개발 버전입니다. {developmentNoteText(urlReputation)}
+                PtoS는 문자·사진·링크에서 사기 위험 신호를 찾아 알려 드려요. {developmentNoteText(urlReputation)}
               </p>
             )}
           </>

@@ -42,7 +42,7 @@ export class FamilyError extends Error {
 const MESSAGES: Record<string, string> = {
   FAMILY_OFF: '가족 보호 기능이 이 서버에서 꺼져 있어요.',
   DEVICE_REQUIRED: '이 기기 정보를 찾지 못했어요. 가족 보호 화면을 다시 열어 주세요.',
-  PREMIUM_REQUIRED: '가족 보호 프리미엄(시연용)을 먼저 시작해 주세요.',
+  PREMIUM_REQUIRED: '가족 보호 프리미엄을 먼저 시작해 주세요.',
   NOT_FOUND: '내용을 찾지 못했어요. 이미 지워졌거나 보관 기간이 지났을 수 있어요.',
   INVITE_NOT_FOUND: '초대를 찾지 못했어요. 이미 사용했거나 기한이 지났을 수 있어요. 초대한 가족에게 새 초대 링크를 받아 주세요.',
   INVITE_USED: '이미 사용한 초대예요. 초대한 가족에게 새 초대 링크를 받아 주세요.',

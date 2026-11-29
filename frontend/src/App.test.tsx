@@ -63,13 +63,14 @@ test('빈 입력은 서버로 보내지 않고 안내한다', async () => {
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-test('일반 분석 화면에는 결과 선택이 없고 개발 제한을 표시한다', () => {
+test('일반 분석 화면에는 결과 선택이 없고 참고용 안내를 표시한다', () => {
   render(<App />)
   expect(screen.queryAllByRole('radio')).toHaveLength(0)
   expect(screen.queryByRole('radio', { name: '위험' })).not.toBeInTheDocument()
-  expect(screen.getByText(/규칙 기반 개발 버전/)).toBeInTheDocument()
+  expect(screen.getByText(/분석 결과는 참고용이며 안전을 보장하지 않아요/)).toBeInTheDocument()
+  expect(screen.queryByText(/개발 버전/)).toBeNull()
   // 상태 제공자 없이 그리면 확인하지 못한 상태다. 켜져 있을 수 있으므로 전송 안내를 보인다.
-  expect(screen.getByText(/URL 평판 조회가 켜져 있는지 확인하지 못했으며/)).toBeInTheDocument()
+  expect(screen.getByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).toBeInTheDocument()
   expect(screen.getByText('주소에서 만든 일부 정보(해시)만 Google로 전송돼요.', { exact: false })).toHaveAttribute('role', 'note')
 })
 
@@ -89,7 +90,7 @@ test('문자만 전송하고 근거를 표시한다. 다시 수정하면 이전 
   })
   expect(screen.getByText('인증번호 요구를 확인했어요.')).toBeInTheDocument()
   expect(screen.getByText('인증번호를 알려주세요')).toBeInTheDocument()
-  expect(screen.getByText('규칙 기반 개발 버전')).toBeInTheDocument()
+  expect(screen.getByText('결과는 안전을 보장하지 않아요.')).toBeInTheDocument()
   fireEvent.change(text, { target: { value: '새 문자' } })
   expect(
     screen.queryByText('인증번호 요구를 확인했어요.'),
@@ -271,11 +272,11 @@ test('홈과 알림에는 고정된 "연결되지 않았어요" 문구 대신 �
   history.replaceState(null, '', '/')
   stubDialog()
   render(<App />)
-  expect(screen.getByText(/URL 평판 조회가 켜져 있는지 확인하지 못했으며/)).toBeInTheDocument()
+  expect(screen.getByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).toBeInTheDocument()
   expect(screen.queryByText(FALSE_FIXED_NOTE)).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: '알림' }))
   const dialog = screen.getByRole('dialog', { name: '알림' })
-  expect(dialog).toHaveTextContent('URL 평판 조회가 켜져 있는지 확인하지 못했으며')
+  expect(dialog).toHaveTextContent('대조하는 기능이 켜져 있는지 확인하지 못했어요')
   expect(dialog).not.toHaveTextContent(FALSE_FIXED_NOTE)
 })
 

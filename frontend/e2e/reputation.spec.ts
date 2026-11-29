@@ -19,7 +19,7 @@ const ADVISORY = 'https://developers.google.com/safe-browsing/v4/advisory'
 
 test('실제 백엔드(꺼짐)에서는 전송 안내를 숨긴다', async ({ page }) => {
   await page.goto('/#text')
-  await expect(page.getByText(/URL 평판 조회는 꺼져 있으며/)).toBeVisible()
+  await expect(page.getByText(/대조하는 기능은 지금 꺼져 있어요/)).toBeVisible()
   await expect(page.getByText(NOTICE)).toHaveCount(0)
 })
 

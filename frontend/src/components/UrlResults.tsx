@@ -19,7 +19,7 @@ const reasonNotes: Record<string, string> = {
   not_configured: '평판 조회가 설정되지 않아 외부 조회를 하지 않았어요.',
   policy_pending: '외부 조회가 꺼져 있어요. 주소 정보를 Google로 보내지 않았어요.',
   invalid_config: '서버의 평판 조회 설정이 올바르지 않아 외부 조회를 하지 않았어요.',
-  local_limit: '개발용 로컬 호출 예산에 도달했어요. 안전 여부를 확인한 것이 아니에요.',
+  local_limit: '지금은 주소 확인 횟수를 모두 써서 확인하지 못했어요. 안전 여부를 확인한 것이 아니에요.',
   unsupported_details: '현재 판정에 사용할 수 없는 위협 유형·속성이 포함되어 있어요.',
   network_error: '네트워크 문제로 평판을 확인하지 못했어요. 안전 여부를 확인한 것이 아니에요.',
   server_error: '평판 조회 서버에 문제가 있어 확인하지 못했어요. 안전 여부를 확인한 것이 아니에요.',

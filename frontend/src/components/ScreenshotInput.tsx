@@ -164,13 +164,12 @@ export function ScreenshotInput(props: Props) {
         </div>
       </div>
       <p className="hint">
-        JPG·PNG 한 장, 10 MiB·2,000만 화소 이하 (개발 제안값). 개인정보 없는
-        연습용 이미지를 사용해주세요.
+        JPG·PNG 한 장, 10 MiB·2,000만 화소 이하. 이름·전화번호 같은 개인정보가
+        보이면 가리고 올려 주세요.
       </p>
       <p className="hint">
-        이미지를 현재 앱의 백엔드 서버로 전송해 OCR을 처리해요. PC 실행은
-        PC에서, 클라우드 실행은 해당 클라우드에서 처리하며 별도 OCR 서비스로
-        보내지 않아요.
+        사진은 글자를 읽기 위해 PtoS 서버로 보내져요. 서버에 저장하지 않고,
+        다른 글자 인식 서비스로 보내지 않아요.
       </p>
       {fileError && (
         <p role="alert" className="error-message">

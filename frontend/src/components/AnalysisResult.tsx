@@ -143,7 +143,6 @@ export function AnalysisResult({
             ))}
           </ol>
         </div>
-        <p className="development-note">규칙 기반 개발 버전</p>
         <div className="result-limitations">
           {result.limitations.map((text) => (
             <p key={text}>{text}</p>

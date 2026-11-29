@@ -154,8 +154,8 @@ function ProtectPage({ go, titleRef }: PageProps) {
         </div>
       </section>
       <details className="result-details">
-        <summary>시연용 설정</summary>
-        <p className="hint">이 기기의 가족 보호 정보를 서버에서 지우거나 프리미엄(시연용)을 끌 수 있어요.</p>
+        <summary>이 기기 설정</summary>
+        <p className="hint">이 기기의 가족 보호 정보를 지우거나 프리미엄을 끌 수 있어요.</p>
         <div className="family-actions">
           {summary?.premium && <button type="button" className="secondary-button" onClick={() => family.actions.setPremium(false).catch(e => setMessage(errorText(e)))}>프리미엄 끄기</button>}
           <button type="button" className="secondary-button" onClick={async () => { await family.forgetDevice(); go('') }}>이 기기 정보 지우기</button>
