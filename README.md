@@ -1,6 +1,6 @@
 # PtoS · 규칙 분석·URL 평판 어댑터·스크린샷 OCR
 
-> **`feat/family-share-ui` 화면 확인:** 기본 화면에 최신 UI와 실제 API를 연결했습니다. 백엔드가 필요하며, 상단 모드 선택의 **UI 미리보기**에서는 서버 없이 모의 동작을 확인할 수 있습니다. [통합 안내](docs/FAMILY_SHARE_UI_PREVIEW.md)를 보세요.
+> **`feat/family-share-ui`:** 최신 UI와 실제 API를 하나의 화면으로 통일했습니다. 개발·배포 모두 같은 화면을 사용하며 백엔드가 필요합니다. 미구현 기능과 동작 범위는 [통합 안내](docs/FAMILY_SHARE_UI_PREVIEW.md)를 보세요.
 
 문자 또는 URL을 입력하면 FastAPI가 규칙 기반 위험 신호와 URL 형식·평판 연결 상태를 반환합니다. 스크린샷은 **미리보기 → OCR → 사용자 확인·수정 → 명시적인 확인 후 분석**을 거칩니다. OCR 직후 자동 위험 분석하지 않습니다. React/TypeScript 화면과 Python/FastAPI 분석기를 한 저장소에서 관리합니다.
 
