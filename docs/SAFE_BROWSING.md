@@ -100,7 +100,7 @@ URL 평판 조회는 Google Safe Browsing API(hashes.search)를 사용한다. �
 - **출처 구분(현재 계약으로 가능, 계약 변경 없음):** `evidence[].source`가 `rule`과 `url_reputation`을 나누고, Google 출처 여부는 `urls[].reputation.provider == "google_safe_browsing_v5"`와 occurrence 좌표가 같은지로 판단한다. 모델 신호는 `evidence`가 아니다. 한계: `explanation`은 규칙 문장과 URL 문장을 이어 붙인 문자열이라, Google 표기는 설명문이 아니라 URL 결과와 URL 근거 옆에 붙인다. `Evidence`에 공급자 필드를 넣는 계약 변경은 중간점검 이후 검토 항목이다(HANDOVER).
 - **Google 표기:** 공급자가 Google이고 `malicious`이며 전체 해시가 검증된 URL과 그 근거에만 "Advisory provided by Google (Google 제공 경고)"와 고정 링크 `https://developers.google.com/safe-browsing/v4/advisory`를 붙인다. 규칙·모델 근거에는 붙이지 않는다. 링크 경로는 Permitted Use 문서가 가리키는 v4 경로이며, v5 전용 Advisory 페이지 유무는 미확인이다.
 - **한정 표현과 고지:** "위험한 사이트일 수 있다는 보고가 있어요", "Google은 정확한 정보를 제공하려 하지만, 위험한 사이트를 놓치거나 안전한 사이트를 위험으로 잘못 표시할 수 있어요. 안전을 보장하지 않아요."
-- **전송 안내:** 켜져 있거나 상태를 확인하지 못하면 문자·URL 입력과 OCR 확인 단계의 분석 버튼 앞에 "URL 확인 기능이 켜져 있어요. 주소를 그대로 보내지 않고, 주소에서 만든 일부 정보(해시)만 Google로 전송돼요."를 보인다. 꺼짐이 확인되면 숨긴다. OCR 업로드 화면에는 없다(OCR은 Google로 보내지 않음).
+- **전송 안내:** 켜져 있거나 상태를 확인하지 못하면 문자·URL 입력과 OCR 확인 단계의 분석 버튼 앞에 "링크 주소는 그대로 보내지 않아요. 주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요."를 보인다. 꺼짐이 확인되면 숨긴다. OCR 업로드 화면에는 없다(OCR은 Google로 보내지 않음).
 - 사용자 URL은 링크로 만들지 않는다. 화면의 외부 링크는 고정 Advisory 주소뿐이다.
 - 결과 제목 "위험"은 규칙과 평판을 합친 앱의 판정이다. Google 판정처럼 읽히는지는 사용성 검토에서 확인한다.
 

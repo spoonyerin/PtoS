@@ -71,7 +71,7 @@ test('일반 분석 화면에는 결과 선택이 없고 참고용 안내를 표
   expect(screen.queryByText(/개발 버전/)).toBeNull()
   // 상태 제공자 없이 그리면 확인하지 못한 상태다. 켜져 있을 수 있으므로 전송 안내를 보인다.
   expect(screen.getByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).toBeInTheDocument()
-  expect(screen.getByText('주소에서 만든 일부 정보(해시)만 Google로 전송돼요.', { exact: false })).toHaveAttribute('role', 'note')
+  expect(screen.getByText('주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.', { exact: false })).toHaveAttribute('role', 'note')
 })
 
 test('문자만 전송하고 근거를 표시한다. 다시 수정하면 이전 결과를 지운다', async () => {
