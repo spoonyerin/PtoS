@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons'
 const categories = [
   ['은행·카드사', '대출 및 결제 승인 문자 확인 방법', 'risk-impersonation.svg'],
-  ['택배사·우체국', '주소 재입력·반송문자 확인 방법', 'icon-box.svg'],
-  ['경찰·검찰', '출석요구·계좌 안전 조치 확인 방법', 'icon-police.svg'],
-  ['금융감독원', '공식 신고·상담 창구 안내', 'icon-investigation.svg'],
-  ['통신사·정부지원금', '환급·지원금 안내문자 확인 방법', 'icon=call.svg'],
+  ['택배사·우체국', '주소 재입력·반송문자 확인 방법', 'guide-box.svg'],
+  ['경찰·검찰', '출석요구·계좌 안전 조치 확인 방법', 'guide-police.svg'],
+  ['금융감독원', '공식 신고·상담 창구 안내', 'guide-investigation.svg'],
+  ['통신사·정부지원금', '환급·지원금 안내문자 확인 방법', 'guide-call.svg'],
   ['기타', '기타 자주 나타나는 사기 패턴', null],
 ] as const
 const carriers = ['우체국 택배', 'CJ대한통운', '한진택배', '롯데택배', '로젠택배', 'CU 편의점택배', 'GS25 편의점택배', '경동택배']
