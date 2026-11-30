@@ -27,7 +27,7 @@ for (const [name, handler] of [
   ['켜짐', (route: import('@playwright/test').Route) => route.fulfill({ json: { status: 'ready', mode: 'rules', url_reputation: 'live', llm_review: 'off' } })],
   ['상태 확인 실패', (route: import('@playwright/test').Route) => route.abort()],
 ] as const) {
-  test(`가짜 준비 상태 ${name}이면 문자·URL 입력에 전송 안내를 보이고 스크린샷 업로드에는 없다`, async ({ page }) => {
+  test(`가짜 준비 상태 ${name}이면 문자 입력에는 전송 안내를 보이고 링크·사진 입력에는 없다`, async ({ page }) => {
     await page.route('**/api/v1/health/ready', handler)
     await page.goto('/#text')
     const notice = page.getByRole('note').filter({ hasText: NOTICE })
@@ -36,7 +36,10 @@ for (const [name, handler] of [
     // 새 화면에는 입력 방식 라디오가 없다. 홈 메뉴로 링크·사진 확인 화면에 들어간다.
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '링크 확인하기' }).click()
-    await expect(page.getByRole('note').filter({ hasText: NOTICE })).toContainText(NOTICE)
+    await expect(page.getByRole('note').filter({ hasText: NOTICE })).toHaveCount(0)
+    await expect(page.getByText('실제 개인정보는 가리고 입력해주세요.', { exact: true })).toHaveCount(0)
+    await expect(page.locator('.development-note')).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'URL 주소' })).toHaveAttribute('aria-describedby', 'message-count')
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '사진으로 확인하기' }).click()
     await expect(page.getByRole('heading', { name: '사진으로 확인하기' })).toBeVisible()

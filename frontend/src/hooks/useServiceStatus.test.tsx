@@ -26,14 +26,16 @@ function ready(url_reputation: unknown, llm_review: unknown = 'off') {
   return vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ready', mode: 'rules', url_reputation, llm_review })))
 }
 
-test('켜짐이면 문자·URL 입력 화면에 전송 안내를 보인다', async () => {
+test('켜짐이면 문자 화면에는 안내를 보이고 링크 화면에서는 숨긴다', async () => {
   const fetchMock = ready('live')
   renderWith(fetchMock)
   await screen.findByText(/Google 위험 사이트 목록과도 대조해요/)
   expect(screen.getByRole('note')).toHaveTextContent(NOTICE)
   expect(fetchMock).toHaveBeenCalledWith('/api/v1/health/ready', expect.objectContaining({ cache: 'no-store' }))
   await openPage('링크 확인하기')
-  expect(screen.getByRole('note')).toHaveTextContent(NOTICE)
+  expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  expect(screen.queryByText('실제 개인정보는 가리고 입력해주세요.')).not.toBeInTheDocument()
+  expect(screen.queryByText(/Google 위험 사이트 목록과도 대조해요/)).not.toBeInTheDocument()
 })
 
 test('꺼짐이 확인되면 안내를 숨긴다', async () => {

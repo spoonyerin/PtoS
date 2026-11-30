@@ -102,7 +102,7 @@ export function AnalysisForm(props: Props) {
                   : '문자 내용을 복사·붙여넣기 해주세요.'
               }
               onChange={(event) => props.onContentChange(event.target.value)}
-              aria-describedby={`privacy-help message-count${props.error ? ' analysis-error' : ''}`}
+              aria-describedby={`${url ? '' : 'privacy-help '}message-count${props.error ? ' analysis-error' : ''}`}
               aria-invalid={!!props.error}
             />
             {props.content && !props.loading && (
@@ -120,9 +120,6 @@ export function AnalysisForm(props: Props) {
             )}
           </div>
           <div className="input-meta">
-            {url && <p className="privacy-hint" id="privacy-help">
-              실제 개인정보는 가리고 입력해주세요.
-            </p>}
             <p
               id="message-count"
               className={count > MAX_CONTENT_LENGTH ? 'over-limit' : ''}
@@ -185,7 +182,7 @@ export function AnalysisForm(props: Props) {
               {props.error}
             </p>
           )}
-          <UrlCheckNotice />
+          {!url && <UrlCheckNotice />}
           <LlmReviewNotice />
           <button
             className="primary-button analyze-button"
@@ -198,7 +195,7 @@ export function AnalysisForm(props: Props) {
           </button>
         </form>
       )}
-      {props.inputType !== 'ocr_text' && <DevelopmentNote />}
+      {props.inputType === 'text' && <DevelopmentNote />}
     </section>
   )
 }
