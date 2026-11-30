@@ -74,6 +74,7 @@ export function AnalysisForm(props: Props) {
           : url
             ? '수상한 인터넷 주소가 있나요? 주소를 열지 마시고 ‘링크 붙여넣기’에 붙여넣어 확인해 보세요.'
             : '문자나 카카오톡 등 확인할 문자 내용을 복사한 후 아래 입력창에 붙여 넣어 주세요.'}
+        {props.inputType === 'text' && <span className="privacy-hint" id="privacy-help">실제 개인정보는 가리고 입력해주세요.</span>}
       </p>
       {props.inputType === 'ocr_text' ? (
         <ScreenshotInput
@@ -119,9 +120,9 @@ export function AnalysisForm(props: Props) {
             )}
           </div>
           <div className="input-meta">
-            <p className="privacy-hint" id="privacy-help">
+            {url && <p className="privacy-hint" id="privacy-help">
               실제 개인정보는 가리고 입력해주세요.
-            </p>
+            </p>}
             <p
               id="message-count"
               className={count > MAX_CONTENT_LENGTH ? 'over-limit' : ''}

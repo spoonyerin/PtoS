@@ -256,6 +256,13 @@ h1:focus {
   line-height: 1.45;
   letter-spacing: -0.5px;
 }
+.instruction-panel .privacy-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.9em;
+  color: #48566c;
+}
+#message-count { margin-left: auto; }
 .analysis-form {
   display: flex;
   flex-direction: column;
