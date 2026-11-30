@@ -1662,3 +1662,11 @@ dialog.notice-dialog { width: min(400px, calc(100% - 40px)); min-height: 240px; 
 .notification-reply { display: block; margin-top: 4px; color: #48566c; }
 .notification-empty { margin: 22px 0; line-height: 1.5; font-size: .9em; color: #48566c; }
 .family-notifications .secondary-button { min-height: 44px; font-size: .9em; }
+
+.guide-header h1 { min-width: 0; overflow-wrap: anywhere; }
+.guide-carriers button > span { min-width: 0; overflow-wrap: anywhere; }
+.guide-carriers button small { display: block; margin-top: 4px; color: #48566c; font-size: .75em; font-weight: 400; }
+.guide-carriers button svg, .guide-official-links svg { flex-shrink: 0; }
+.guide-official-links > a > span { min-width: 0; overflow-wrap: anywhere; }
+.guide-source { margin-top: 24px; font-size: .7em; line-height: 1.5; color: #627087; }
+.guide-source a { color: #48566c; text-underline-offset: 3px; }
