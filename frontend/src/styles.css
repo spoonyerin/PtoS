@@ -1414,6 +1414,7 @@ dialog::backdrop {
 .family-share-level { padding: 6px 12px; border-radius: 30px; color: var(--risk); background: var(--tint); font-size: .8em; font-weight: 750; }
 .family-share-preview h3 { font-size: 1em; margin: 20px 0 10px; color: #48566c; }
 .family-share-preview p { margin: 0; font-size: .95em; line-height: 1.4; }
+.family-share-preview > .hint { margin-top: 24px; }
 .family-share-factors { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .family-share-factors li { display: flex; align-items: center; gap: 10px; line-height: 1.4; }
 .family-share-factors .factor-symbol { width: 28px; height: 28px; }
