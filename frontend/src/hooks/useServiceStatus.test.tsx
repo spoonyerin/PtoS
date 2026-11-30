@@ -78,11 +78,13 @@ test.each([
   expect(screen.queryByText(/아직 연결되지 않았어요/)).toBeNull()
 })
 
-test('추가 검토가 켜져 있어도 문자 입력 화면의 전송 설명은 숨긴다', async () => {
+test('추가 검토가 켜져 있다고 확인될 때만 문자 입력 화면에 전송 안내를 보이고 링크 입력에는 보이지 않는다', async () => {
   renderWith(ready('off', 'live'))
   await screen.findByTestId('status-off')
-  expect(screen.queryByText(LLM_REVIEW_NOTICE)).not.toBeInTheDocument()
+  expect(await screen.findByText(LLM_REVIEW_NOTICE)).toBeInTheDocument()
   expect(screen.queryByText(NOTICE)).toBeNull()
+  await openPage('링크 확인하기')
+  expect(screen.queryByText(LLM_REVIEW_NOTICE)).not.toBeInTheDocument()
 })
 
 test('추가 검토가 꺼져 있다고 확인되면 그 안내를 숨긴다', async () => {
