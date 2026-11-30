@@ -140,11 +140,11 @@ export function AnalysisForm(props: Props) {
               <p className="sender-help" id="sender-help">
                 전화번호는 바꿔서 표시될 수 있어, 공식 번호가 맞아도 안전하다는 뜻은 아니에요.
               </p>
-              <input id="sender-number" className="sender-number-input" aria-label="보낸 번호 (선택)"
+              {showSender && <input id="sender-number" className="sender-number-input" aria-label="보낸 번호 (선택)"
                 type="tel" inputMode="tel" autoComplete="off" maxLength={24}
-                value={props.senderNumber} disabled={!showSender || props.loading}
+                value={props.senderNumber} disabled={props.loading}
                 placeholder="예: 1500-0000" onChange={event => props.onSenderNumberChange(event.target.value)}
-                aria-describedby="sender-help" />
+                aria-describedby="sender-help" />}
             </div>
           )}
           {url && (
@@ -162,7 +162,7 @@ export function AnalysisForm(props: Props) {
               {props.error}
             </p>
           )}
-          <LlmReviewNotice />
+          {url && <LlmReviewNotice />}
           <button
             className="primary-button analyze-button"
             type="submit"

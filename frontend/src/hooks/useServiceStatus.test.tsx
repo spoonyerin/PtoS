@@ -52,12 +52,12 @@ test.each([
   ['HTTP 503', vi.fn().mockResolvedValue(new Response('{}', { status: 503 }))],
   ['알 수 없는 값', ready('maybe')],
   ['JSON 아님', vi.fn().mockResolvedValue(new Response('not json'))],
-])('상태 확인 실패(%s)여도 요청한 부연 설명은 숨기고 추가 검토 안내는 유지한다', async (_name, fetchMock) => {
+])('상태 확인 실패(%s)여도 요청한 부연 설명은 숨기고 추가 검토 안내도 숨긴다', async (_name, fetchMock) => {
   renderWith(fetchMock)
   await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-  // 별도 추가 검토 안내는 유지하되 요청한 해시 전송 설명은 숨긴다.
+  // 문자 입력 화면은 서버 상태와 무관하게 요청한 두 설명을 숨긴다.
   expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
-  expect(screen.getByText(LLM_REVIEW_NOTICE)).toBeInTheDocument()
+  expect(screen.queryByText(LLM_REVIEW_NOTICE)).not.toBeInTheDocument()
   expect(screen.queryByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).not.toBeInTheDocument()
 })
 
@@ -78,10 +78,10 @@ test.each([
   expect(screen.queryByText(/아직 연결되지 않았어요/)).toBeNull()
 })
 
-test('추가 검토가 켜져 있으면 문자 입력 화면에 가린 문장 전송 안내를 보인다', async () => {
+test('추가 검토가 켜져 있어도 문자 입력 화면의 전송 설명은 숨긴다', async () => {
   renderWith(ready('off', 'live'))
   await screen.findByTestId('status-off')
-  expect(screen.getByRole('note')).toHaveTextContent(LLM_REVIEW_NOTICE)
+  expect(screen.queryByText(LLM_REVIEW_NOTICE)).not.toBeInTheDocument()
   expect(screen.queryByText(NOTICE)).toBeNull()
 })
 
@@ -92,10 +92,10 @@ test('추가 검토가 꺼져 있다고 확인되면 그 안내를 숨긴다', a
   expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
 })
 
-test('추가 검토 상태가 없으면 해당 안내는 유지하고 URL 설명은 숨긴다', async () => {
+test('추가 검토 상태가 없어도 문자 입력 화면의 부연 설명은 숨긴다', async () => {
   const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ready', mode: 'rules', url_reputation: 'off' })))
   renderWith(fetchMock)
   await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-  expect(await screen.findByText(LLM_REVIEW_NOTICE)).toBeInTheDocument()
+  expect(screen.queryByText(LLM_REVIEW_NOTICE)).not.toBeInTheDocument()
   expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
 })
