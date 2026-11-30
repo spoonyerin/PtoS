@@ -1648,3 +1648,17 @@ dialog::backdrop {
 .text-screen .sender-number-input { margin-left: 0; width: 100%; border: 0; border-radius: 10px; background: var(--panel); padding: 14px 16px; font: inherit; color: inherit; }
 .text-screen .sender-number-input:disabled { color: #858585; opacity: 1; }
 .text-screen .analyze-button { position: sticky; bottom: 16px; z-index: 2; margin-top: 16px; box-shadow: 0 0 0 8px white; }
+
+.notification-trigger { position: relative; }
+.notification-badge { position: absolute; top: -2px; right: -3px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; border: 2px solid white; border-radius: 12px; background: #b22d2d; color: white; font-size: 11px; font-weight: 700; line-height: 1; }
+dialog.notice-dialog { width: min(400px, calc(100% - 40px)); min-height: 240px; max-height: calc(100dvh - 40px); overflow-y: auto; border-radius: 14px; padding: 24px; }
+.notice-dialog .dialog-heading h2 { font-size: 1.2em; }
+.notification-summary { margin: 14px 0; color: #48566c; font-size: .72em; }
+.notification-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.notification-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 14px; min-height: 68px; text-align: left; background: var(--panel); color: #17223e; border-radius: 12px; font-size: .85em; line-height: 1.4; }
+.notification-item > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notification-item svg { flex: 0 0 20px; width: 20px; height: 20px; color: #48566c; }
+.notification-item small { display: block; margin-top: 5px; font-size: .8em; color: #627087; }
+.notification-reply { display: block; margin-top: 4px; color: #48566c; }
+.notification-empty { margin: 22px 0; line-height: 1.5; font-size: .9em; color: #48566c; }
+.family-notifications .secondary-button { min-height: 44px; font-size: .9em; }

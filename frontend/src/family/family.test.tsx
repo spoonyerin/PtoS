@@ -18,6 +18,15 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function () {}
+  HTMLDialogElement.prototype.close ??= function () {}
+})
+beforeEach(() => {
+  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) { this.open = true })
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (this: HTMLDialogElement) { this.open = false })
+})
+
 afterEach(() => localStorage.clear())
 
 test('가족 화면 주소를 해석한다', () => {
@@ -128,4 +137,78 @@ test('받은 확인 요청에 의견을 보내고, 원문 없이 위험 단계�
   await userEvent.click(screen.getByRole('button', { name: '의견 보내기' }))
   expect(await screen.findByText('보낸 의견')).toBeInTheDocument()
   expect(JSON.parse(sentBody)).toEqual({ choice: 'custom', text: '전화할게요' })
+})
+
+const noticeRequest = {
+  id: 'notice-request', box: 'received', name: '엄마', risk_level: 'dangerous', factor_codes: ['IMPERSONATION'],
+  auto: false, created_at: '2026-11-30T01:00:00Z', expires_at: '2026-12-07T01:00:00Z', viewed_at: null, reply: null,
+}
+const noticeReply = { ...noticeRequest, id: 'notice-reply', box: 'sent', name: '우리 딸',
+  reply: { choice: 'looks_dangerous', text: null, replied_at: '2026-11-30T02:00:00Z' } }
+
+test('알림 합계와 요청·의견 목록을 표시하고 요청을 누를 때만 상세를 조회한다', async () => {
+  history.replaceState(null, '', '/')
+  saveDeviceToken('device-token-123456')
+  const fetchMock = server({
+    'GET /api/v1/family/me': () => json(summary({ waiting_requests: 1, new_replies: 1 })),
+    'GET /api/v1/family/requests?box=received': () => json({ items: [noticeRequest] }),
+    'GET /api/v1/family/requests?box=sent': () => json({ items: [noticeReply] }),
+    'GET /api/v1/family/requests/notice-request': () => json(noticeRequest),
+  })
+  renderApp(fetchMock)
+  const bell = screen.getByRole('button', { name: '알림' })
+  await waitFor(() => expect(bell).toHaveAccessibleDescription('확인 대기 요청 1건, 새 의견 1건'))
+  await userEvent.click(bell)
+  await screen.findByRole('button', { name: /우리 딸 님이 의견을 보냈어요/ })
+  const request = await screen.findByRole('button', { name: /엄마 님이 문자 확인을 요청했어요/ })
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/requests/notice-request'))).toBe(false)
+  await userEvent.click(request)
+  expect(await screen.findByRole('heading', { name: '가족 보호 요청' })).toBeInTheDocument()
+  expect(location.hash).toBe('#family/request/notice-request')
+  expect(screen.queryByRole('dialog', { name: '알림' })).not.toBeInTheDocument()
+})
+
+test('의견 알림에서 상세로 이동하고 서버가 읽음 처리한 새 의견 건수가 갱신된다', async () => {
+  history.replaceState(null, '', '/')
+  saveDeviceToken('device-token-123456')
+  let unread = 1
+  const fetchMock = server({
+    'GET /api/v1/family/me': () => json(summary({ premium: true, new_replies: unread })),
+    'GET /api/v1/family/requests?box=received': () => json({ items: [] }),
+    'GET /api/v1/family/requests?box=sent': () => json({ items: [noticeReply] }),
+    'GET /api/v1/family/requests/notice-reply': () => { unread = 0; return json(noticeReply) },
+  })
+  renderApp(fetchMock)
+  await userEvent.click(screen.getByRole('button', { name: '알림' }))
+  await userEvent.click(await screen.findByRole('button', { name: /우리 딸 님이 의견을 보냈어요/ }))
+  expect(await screen.findByRole('heading', { name: '확인 요청 상태' })).toBeInTheDocument()
+  expect(location.hash).toBe('#family/request/notice-reply')
+  await userEvent.click(screen.getByRole('button', { name: '홈으로' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: '알림' })).toHaveAccessibleDescription('확인 대기 요청 0건, 새 의견 0건'))
+})
+
+test('알림 조회 실패를 빈 목록으로 숨기지 않고 재시도할 수 있다', async () => {
+  history.replaceState(null, '', '/')
+  saveDeviceToken('device-token-123456')
+  let failed = true
+  const fetchMock = server({
+    'GET /api/v1/family/me': () => json(summary()),
+    'GET /api/v1/family/requests?box=received': () => failed ? json({ error: { code: 'UNKNOWN' } }, 503) : json({ items: [] }),
+    'GET /api/v1/family/requests?box=sent': () => json({ items: [] }),
+  })
+  renderApp(fetchMock)
+  await userEvent.click(screen.getByRole('button', { name: '알림' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  failed = false
+  await userEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
+  expect(await screen.findByText('아직 확인할 요청이나 도착한 의견이 없어요.')).toBeInTheDocument()
+})
+
+test('가족 보호를 시작하지 않은 기기에서 알림을 열어도 기기를 등록하지 않는다', async () => {
+  history.replaceState(null, '', '/')
+  const fetchMock = server({})
+  renderApp(fetchMock)
+  await userEvent.click(screen.getByRole('button', { name: '알림' }))
+  expect(await screen.findByText(/아직 알림이 없어요. 가족을 연결하면/)).toBeInTheDocument()
+  expect(fetchMock.mock.calls.every(([url]) => url === '/api/v1/health/ready')).toBe(true)
 })

@@ -275,7 +275,7 @@ test('홈과 알림에는 고정된 "연결되지 않았어요" 문구 대신 �
   expect(screen.queryByText(FALSE_FIXED_NOTE)).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: '알림' }))
   const dialog = screen.getByRole('dialog', { name: '알림' })
-  expect(dialog).toHaveTextContent('대조하는 기능이 켜져 있는지 확인하지 못했어요')
+  expect(dialog).toHaveTextContent('지금은 가족 알림을 확인할 수 없어요.')
   expect(dialog).not.toHaveTextContent(FALSE_FIXED_NOTE)
 })
 
