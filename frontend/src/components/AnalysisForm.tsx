@@ -197,7 +197,7 @@ export function AnalysisForm(props: Props) {
           </button>
         </form>
       )}
-      <DevelopmentNote />
+      {props.inputType !== 'ocr_text' && <DevelopmentNote />}
     </section>
   )
 }

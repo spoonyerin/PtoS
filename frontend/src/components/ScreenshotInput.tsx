@@ -3,7 +3,6 @@ import { Icon } from './Icons'
 import { useOcr, useOcrReview } from '../hooks/useOcr'
 import { characterCount } from '../input'
 import { LlmReviewNotice } from './LlmReviewNotice'
-import { UrlCheckNotice } from './UrlCheckNotice'
 
 type Props = {
   loading: boolean
@@ -13,6 +12,11 @@ type Props = {
 }
 const MAX_BYTES = 10 * 1024 * 1024
 const MAX_PIXELS = 20_000_000
+// Hide the requested general explanation copy; retain image-specific diagnostics.
+const hiddenOcrNotices = new Set([
+  'OCR은 글자·URL을 빠뜨리거나 잘못 읽을 수 있어요. 원본과 비교해 전체 내용을 수정하고 확인해주세요. 누락된 내용은 자동 복원하지 않아요.',
+  '아직 위험 분석을 하지 않았고 URL을 열거나 평판 조회하지 않았어요.',
+])
 
 export function ScreenshotInput(props: Props) {
   const [file, setFile] = useState<File | null>(null)
@@ -167,10 +171,6 @@ export function ScreenshotInput(props: Props) {
         JPG·PNG 한 장, 10 MiB·2,000만 화소 이하. 이름·전화번호 같은 개인정보가
         보이면 가리고 올려 주세요.
       </p>
-      <p className="hint">
-        사진은 글자를 읽기 위해 PtoS 서버로 보내져요. 서버에 저장하지 않고,
-        다른 글자 인식 서비스로 보내지 않아요.
-      </p>
       {fileError && (
         <p role="alert" className="error-message">
           {fileError}
@@ -195,9 +195,6 @@ export function ScreenshotInput(props: Props) {
           {ocr.loading ? '글자 읽는 중…' : '사진 글자 읽기'}
         </button>
       }
-      <p className="submission-note">
-        먼저 사진의 글자를 읽어요. 원본과 비교·확인한 뒤 위험 분석을 진행합니다.
-      </p>
       {ocr.loading && (
         <p role="status">글자를 읽고 있어요. 위험 분석은 아직 하지 않아요.</p>
       )}
@@ -209,7 +206,7 @@ export function ScreenshotInput(props: Props) {
       {ocr.result && (
         <form onSubmit={analyze} noValidate>
           <h3>추출 내용 확인·수정</h3>
-          {ocr.result.warnings.map((warning) => (
+          {ocr.result.warnings.filter(warning => !hiddenOcrNotices.has(warning)).map((warning) => (
             <p className="hint" key={warning}>
               {warning}
             </p>
@@ -284,7 +281,6 @@ export function ScreenshotInput(props: Props) {
               {props.analysisError}
             </p>
           )}
-          <UrlCheckNotice />
           <LlmReviewNotice />
           <button
             className="primary-button"
@@ -297,10 +293,6 @@ export function ScreenshotInput(props: Props) {
           </button>
         </form>
       )}
-      <p className="submission-note">
-        OCR만으로 위험 분석하지 않아요. 이미지는 서버의 파일이나 분석 이력으로
-        저장하지 않아요.
-      </p>
     </div>
   )
 }
