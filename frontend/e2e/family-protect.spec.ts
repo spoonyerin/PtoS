@@ -74,9 +74,14 @@ test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', 
 
   // 보호자: 홈 알림 → 받은 요청 → 의견 보내기. 원문·URL·번호는 보이지 않는다.
   await guardian.goto(`${BASE}/`)
-  await guardian.getByRole('button', { name: /가족이 문자 확인을 요청했어요 \(1건\)/ }).click()
-  await guardian.screenshot({ path: 'test-results/live-records.png', fullPage: true })
-  await guardian.getByRole('button', { name: /엄마 님이 요청/ }).click()
+  const bell = guardian.getByRole('button', { name: '알림', exact: true })
+  await expect(bell).toHaveAccessibleDescription('확인 대기 요청 1건, 새 의견 0건')
+  await bell.click()
+  const notifications = guardian.getByRole('dialog', { name: '알림' })
+  await expect(notifications.getByRole('button', { name: /엄마 님이 문자 확인을 요청했어요/ })).toBeVisible()
+  await guardian.screenshot({ path: 'test-results/family-notification-request.png', fullPage: true })
+  await notifications.getByRole('button', { name: /엄마 님이 문자 확인을 요청했어요/ }).click()
+  await expect(notifications).not.toBeVisible()
   await expect(guardian.getByText('엄마 님이 확인을 요청했어요.')).toBeVisible()
   await expect(guardian.getByText('인증번호·개인정보 요구')).toBeVisible()
   await expectNoSecrets(guardian)

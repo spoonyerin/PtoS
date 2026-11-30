@@ -19,7 +19,7 @@ const ADVISORY = 'https://developers.google.com/safe-browsing/v4/advisory'
 
 test('실제 백엔드(꺼짐)에서는 전송 안내를 숨긴다', async ({ page }) => {
   await page.goto('/#text')
-  await expect(page.getByText(/대조하는 기능은 지금 꺼져 있어요/)).toBeVisible()
+  await expect(page.locator('.input-screen .development-note')).toHaveCount(0)
   await expect(page.getByText(NOTICE)).toHaveCount(0)
 })
 
@@ -27,16 +27,19 @@ for (const [name, handler] of [
   ['켜짐', (route: import('@playwright/test').Route) => route.fulfill({ json: { status: 'ready', mode: 'rules', url_reputation: 'live', llm_review: 'off' } })],
   ['상태 확인 실패', (route: import('@playwright/test').Route) => route.abort()],
 ] as const) {
-  test(`가짜 준비 상태 ${name}이면 문자·URL 입력에 전송 안내를 보이고 스크린샷 업로드에는 없다`, async ({ page }) => {
+  test(`가짜 준비 상태 ${name}여도 문자·링크·사진 입력의 요청한 부연 설명은 숨긴다`, async ({ page }) => {
     await page.route('**/api/v1/health/ready', handler)
     await page.goto('/#text')
     const notice = page.getByRole('note').filter({ hasText: NOTICE })
-    await expect(notice).toContainText(NOTICE)
-    await expect(notice).toContainText('링크 주소는 그대로 보내지 않아요')
+    await expect(notice).toHaveCount(0)
+    await expect(page.locator('.input-screen .development-note')).toHaveCount(0)
     // 새 화면에는 입력 방식 라디오가 없다. 홈 메뉴로 링크·사진 확인 화면에 들어간다.
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '링크 확인하기' }).click()
-    await expect(page.getByRole('note').filter({ hasText: NOTICE })).toContainText(NOTICE)
+    await expect(page.getByRole('note').filter({ hasText: NOTICE })).toHaveCount(0)
+    await expect(page.getByText('실제 개인정보는 가리고 입력해주세요.', { exact: true })).toHaveCount(0)
+    await expect(page.locator('.development-note')).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'URL 주소' })).toHaveAttribute('aria-describedby', 'message-count')
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '사진으로 확인하기' }).click()
     await expect(page.getByRole('heading', { name: '사진으로 확인하기' })).toBeVisible()
@@ -45,14 +48,10 @@ for (const [name, handler] of [
 }
 
 // These are explicitly FAKE reputation response UI checks, never Google calls.
-for (const [status, label] of [
-  ['unknown', '안전 판정 아님'],
-  ['auth_error', '인증 오류'],
-  ['rate_limited', '호출 제한'],
-  ['timeout', '시간 초과'],
-  ['malicious', '전체 SHA-256 해시 일치'],
+for (const status of [
+  'unknown', 'auth_error', 'rate_limited', 'timeout', 'malicious',
 ]) {
-  test(`가짜 평판 ${status} 표시와 원문 근거·비링크를 브라우저로 확인한다`, async ({
+  test(`가짜 평판 ${status} 응답에서도 위험 요소 요약·쉬운 링크 결과·Google 표기와 비링크를 유지한다`, async ({
     page,
   }) => {
     const external: string[] = []
@@ -92,41 +91,29 @@ for (const [status, label] of [
     })
     await page.goto('/#text')
     await page
-      .getByRole('textbox')
+      .getByRole('textbox', { name: '문자 내용' })
       .fill('은행입니다. 인증번호를 알려주세요. https://example.invalid/test')
     await page.getByRole('button', { name: '분석하기' }).click()
     await expect(
       page.getByRole('heading', { name: '위험', exact: true }),
     ).toBeVisible()
     await page.locator('.result-details > summary').click()
-    await expect(
-      page.locator('q').filter({ hasText: '인증번호를 알려주세요' }),
-    ).toBeVisible()
-    const urls = page.getByRole('region', { name: 'URL 형식 및 평판' })
-    await expect(urls).toContainText(label)
-    await expect(urls).toContainText('Google Safe Browsing')
-    await expect(urls).toContainText('안전한 사이트를 위험으로 잘못 표시할 수 있어요')
-    // 사용자 URL은 링크가 아니다. 화면의 링크는 Google 경고에 붙는 고정 Advisory 주소뿐이다.
-    await expect(urls.locator('img, iframe')).toHaveCount(0)
+    const urls = page.getByRole('region', { name: '문자 속 링크를 확인했어요' })
+    await expect(urls).toContainText('https://example.invalid/test')
+    await expect(urls).toContainText(status === 'malicious' ? '위험한 사이트일 수 있다는 보고가 있어요' : '안전하다는 뜻은 아니에요')
+    await expect(urls).toContainText('잘못 표시할 수 있어요')
+    await expect(urls).not.toContainText(/SHA-256|캐시|SOCIAL_ENGINEERING/)
     await expect(page.locator('a[href*="example.invalid"]')).toHaveCount(0)
     if (status === 'malicious') {
-      await expect(urls).toContainText('위험한 사이트일 수 있다는 보고가 있어요')
-      const urlEvidence = page.locator('li').filter({ has: page.locator('q', { hasText: 'https://example.invalid/test' }) })
-      await expect(urlEvidence.getByRole('link', { name: 'Advisory provided by Google' })).toHaveAttribute('href', ADVISORY)
-      const ruleEvidence = page.locator('li').filter({ has: page.locator('q', { hasText: '인증번호를 알려주세요' }) })
-      await expect(ruleEvidence.getByRole('link')).toHaveCount(0)
       // 요약 카드도 Google 경고 카드에만 표기한다 (C1).
       const googleCard = page.locator('.evidence-item').filter({ hasText: 'URL 위협 목록의 전체 해시 일치' })
       await expect(googleCard.getByRole('link', { name: 'Advisory provided by Google' })).toHaveAttribute('href', ADVISORY)
       const ruleCard = page.locator('.evidence-item').filter({ hasText: '인증번호·개인정보 요구' })
       await expect(ruleCard.getByRole('link')).toHaveCount(0)
-      await expect(urls.locator('a')).toHaveCount(1)
-      await expect(urls.locator('a')).toHaveAttribute('href', ADVISORY)
       const hrefs = await page.locator('a[href]').evaluateAll(links => links.map(a => a.getAttribute('href')))
       expect(hrefs.length).toBeGreaterThan(0)
       expect(hrefs.every(href => href === ADVISORY || href === '#main')).toBe(true)
     } else {
-      await expect(urls.locator('a')).toHaveCount(0)
       await expect(page.getByText('Advisory provided by Google')).toHaveCount(0)
     }
     expect(external).toEqual([])

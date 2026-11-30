@@ -55,7 +55,7 @@ test('공유 미리보기를 닫고 다시 수정하면 원문을 유지한다',
   page,
 }) => {
   await page.goto('/#text')
-  await page.getByRole('textbox').fill('은행입니다. 인증번호를 알려주세요.')
+  await page.getByRole('textbox', { name: '문자 내용' }).fill('은행입니다. 인증번호를 알려주세요.')
   await page.getByRole('button', { name: '분석하기', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: '위험', exact: true }),
@@ -64,7 +64,7 @@ test('공유 미리보기를 닫고 다시 수정하면 원문을 유지한다',
   await expect(page.getByRole('dialog', { name: '가족에게 공유하기' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '다시 확인하기' }).click()
-  await expect(page.getByRole('textbox')).toHaveValue(
+  await expect(page.getByRole('textbox', { name: '문자 내용' })).toHaveValue(
     '은행입니다. 인증번호를 알려주세요.',
   )
 })
@@ -78,7 +78,7 @@ test('공유 미리보기만 열면 네트워크 요청·새 창·클립보드 �
     ;(navigator as Navigator & { share?: unknown }).share = async () => { calls.push('share') }
   })
   await page.goto('/#text')
-  await page.getByRole('textbox').fill('은행입니다. 인증번호를 알려주세요.')
+  await page.getByRole('textbox', { name: '문자 내용' }).fill('은행입니다. 인증번호를 알려주세요.')
   await page.getByRole('button', { name: '분석하기', exact: true }).click()
   await expect(page.getByRole('heading', { name: '위험', exact: true })).toBeVisible()
   const requests: string[] = []

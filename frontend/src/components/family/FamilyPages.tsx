@@ -124,7 +124,8 @@ function ProtectPage({ go, titleRef }: PageProps) {
       </section>}
       {protectedLinks.length > 0 && <section className="family-section" aria-labelledby="protected-title">
         <h2 id="protected-title">내가 지켜 주는 가족</h2>
-        <ul className="family-panel family-link-list">
+        <div className="family-panel">
+        <ul className="family-link-list">
           {protectedLinks.map(link => <li key={link.id}>
             <Avatar name={link.name} />
             <span className="family-link-name"><strong>{link.name}</strong><small>확인 요청을 받아요</small></span>
@@ -133,6 +134,7 @@ function ProtectPage({ go, titleRef }: PageProps) {
               : <span className="family-chip connected">✓ 연결 완료</span>}
           </li>)}
         </ul>
+        </div>
         {!summary?.premium && <button type="button" className="text-button" onClick={() => setEditing(!editing)}>{editing ? '완료' : '연결 관리'}</button>}
       </section>}
       <p className="family-feedback" role="status">{message}</p>
@@ -296,7 +298,6 @@ function InvitePage({ token, go, titleRef }: PageProps & { token: string }) {
         <label className="field-label" htmlFor="protected-name">초대한 가족을 뭐라고 부를까요?</label>
         <input id="protected-name" className="family-input" value={name} maxLength={20} required autoComplete="off"
           placeholder="예: 엄마" onChange={e => setName(e.target.value)} />
-        <p className="hint">받는 내용은 위험 단계와 위험 요소뿐이에요. 가족이 받은 문자 원문과 링크 주소는 오지 않아요.</p>
         {error && <p className="error-message" role="alert">{error}</p>}
         <button className="primary-button family-submit" disabled={pending || !name.trim()}>수락하기</button>
       </form>}

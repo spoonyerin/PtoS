@@ -4,14 +4,13 @@ import { AnalysisResult } from './components/AnalysisResult'
 import { FamilyAutoAlert, FamilyShare } from './components/FamilyShare'
 import { FamilyPages, parseFamilyRoute } from './components/family/FamilyPages'
 import { FamilyHomeTile, FamilyNews } from './components/family/FamilyHomeTile'
+import { FamilyNotificationButton, FamilyNotifications } from './components/family/FamilyNotifications'
 import { Icon } from './components/Icons'
 import { useAnalysis } from './hooks/useAnalysis'
 import type { InputType } from './api/types'
 import {
   DevelopmentNote,
-  developmentNoteText,
 } from './components/DevelopmentNote'
-import { useUrlReputationStatus } from './hooks/useServiceStatus'
 type Page = 'home' | InputType | 'family'
 const readPage = (): Page =>
   ['text', 'url', 'ocr_text'].includes(location.hash.slice(1))
@@ -29,7 +28,6 @@ export default function App() {
   )
   const [large, setLarge] = useState(false)
   const analysis = useAnalysis()
-  const urlReputation = useUrlReputationStatus()
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -119,19 +117,7 @@ export default function App() {
               </svg>
             </div>
             <div className="header-tools">
-              <button
-                className="icon-button"
-                aria-label="알림"
-                onClick={() => setPanel('notice')}
-              >
-                <img
-                  className="header-asset-icon"
-                  src="/assets/icon_notification_rm.png"
-                  width="36"
-                  height="36"
-                  alt=""
-                />
-              </button>
+              <FamilyNotificationButton onClick={() => setPanel('notice')} />
               <button
                 className="icon-button"
                 aria-label="설정"
@@ -282,6 +268,7 @@ export default function App() {
       )}
       <dialog
         ref={dialog}
+        className={panel === 'notice' ? 'notice-dialog' : undefined}
         aria-labelledby="dialog-title"
         onCancel={() => setPanel(null)}
         onClose={() => setPanel(null)}
@@ -326,9 +313,11 @@ export default function App() {
                 글씨 크게 보기
               </label>
             ) : (
-              <p>
-                PtoS는 문자·사진·링크에서 사기 위험 신호를 찾아 알려 드려요. {developmentNoteText(urlReputation)}
-              </p>
+              <FamilyNotifications onOpen={id => {
+                dialog.current?.close()
+                setPanel(null)
+                go(`family/request/${encodeURIComponent(id)}`)
+              }} />
             )}
           </>
         )}

@@ -74,10 +74,7 @@ test('실제 한국어 Tesseract: 미리보기 → OCR → 수정·명시적 확
   expect(analysis).toEqual([
     { input_type: 'ocr_text', content: edited, ocr_confirmed: true },
   ])
-  await page.locator('.result-details > summary').click()
-  await expect(
-    page.getByRole('region', { name: 'URL 형식 및 평판' }),
-  ).toContainText('평판 조회 미연결')
+  await expect(page.locator('.result-details')).not.toHaveAttribute('open', '')
   await page.getByRole('button', { name: '다시 확인하기' }).click()
   // 분석 완료 후의 편집도 즉시 해제되어야 한다. URL 후보 응답은 일부러 보류한다.
   let resumeReview!: () => void
@@ -202,4 +199,27 @@ test('위장 파일은 미리보기/OCR 전에 차단한다', async ({ page }) =
     '실제 JPG·PNG 형식이 아니에요',
   )
   await expect(page.getByAltText('선택한 스크린샷 미리보기')).toHaveCount(0)
+})
+
+test('사진 화면은 요청한 설명을 숨기고 개별 진단·확인 후 분석 동작을 유지한다', async ({ page }) => {
+  const notices = [
+    'OCR은 글자·URL을 빠뜨리거나 잘못 읽을 수 있어요. 원본과 비교해 전체 내용을 수정하고 확인해주세요. 누락된 내용은 자동 복원하지 않아요.',
+    '아직 위험 분석을 하지 않았고 URL을 열거나 평판 조회하지 않았어요.',
+  ]
+  await page.route('**/api/v1/health/ready', route => route.fulfill({ json: { status: 'ready', mode: 'rules', url_reputation: 'live', llm_review: 'off', family: 'off', push: 'off' } }))
+  await page.route('**/api/v1/ocr', route => route.fulfill({ json: { ...fake, warnings: [...notices, '개별 사진 진단 예시'] } }))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await upload(page)
+  await expect(page.locator('.submission-note, .development-note, .url-check-notice')).toHaveCount(0)
+  await expect(page.getByText(/사진은 글자를 읽기 위해 PtoS/)).toHaveCount(0)
+  await page.getByRole('button', { name: '사진 글자 읽기', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: '추출한 문자와 URL (수정 가능)' })).toHaveValue(fake.text)
+  for (const notice of notices) await expect(page.getByText(notice, { exact: true })).toHaveCount(0)
+  await expect(page.getByText('개별 사진 진단 예시', { exact: true })).toBeVisible()
+  const submit = page.getByRole('button', { name: '확인한 내용으로 분석하기' })
+  await expect(submit).toBeDisabled()
+  await page.getByRole('checkbox').check()
+  await expect(submit).toBeEnabled()
+  await page.getByRole('textbox', { name: '추출한 문자와 URL (수정 가능)' }).fill('수정한 문자입니다.')
+  await expect(submit).toBeDisabled()
 })

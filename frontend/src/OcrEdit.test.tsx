@@ -67,7 +67,7 @@ test.each([
       screen.getByRole('button', { name: '확인한 내용으로 분석하기' }),
     )
     await screen.findByRole('heading', { name: /^위험$/ })
-    expect(screen.getByText('이전 분석의 설명입니다.')).toBeInTheDocument()
+    expect(document.querySelector('.result-card')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '다시 확인하기' }))
     expect(screen.getByRole('checkbox')).toBeChecked()
     fireEvent.change(screen.getByRole('textbox'), { target: { value: edited } })
@@ -114,13 +114,10 @@ async function openOcrPage() {
   await userEvent.click(screen.getByRole('button', { name: '사진으로 확인하기' }))
 }
 
-test('OCR 확인 단계의 분석 버튼 앞에 전송 안내를 보인다 (상태 미확인)', async () => {
+test('OCR 확인 단계에서 부연 설명은 숨기고 확인 전 분석 버튼은 비활성으로 유지한다', async () => {
   await openOcrPage()
-  const note = screen.getByText('주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.', { exact: false })
-  expect(note).toHaveAttribute('role', 'note')
-  expect(note.closest('form')).toContainElement(
-    screen.getByRole('button', { name: '확인한 내용으로 분석하기' }),
-  )
+  expect(screen.queryByText('주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요.', { exact: false })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '확인한 내용으로 분석하기' })).toBeDisabled()
 })
 
 // 위 테스트는 '다시 확인하기'로 결과를 먼저 닫은 뒤 편집한다. 여기서는 결과가 보이는 동안의
