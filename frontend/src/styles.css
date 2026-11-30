@@ -1639,11 +1639,12 @@ dialog::backdrop {
 .sender-option > input { position: absolute; width: 22px; height: 22px; opacity: 0; margin: 0; }
 .sender-option strong { font-weight: 600; }
 .sender-option-check { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; color: #516079; background: #e4e7f1; }
-.sender-option-check svg { width: 18px; height: 18px; stroke-width: 2.3; }
+.sender-option-check svg { display: block; width: 18px; height: 18px; stroke-width: 2.3; }
+.sender-option-check svg path { transform: translate(-0.5px, 0.5px); }
 .sender-option input:checked + .sender-option-check { background: var(--navy); color: white; }
 .sender-option input:focus-visible + .sender-option-check { outline: 2px solid var(--navy); outline-offset: 3px; }
 .sender-option input:disabled ~ * { opacity: .65; }
-.text-screen .sender-help { margin: 8px 8px 16px; font-size: .72em; line-height: 1.4; color: #48566c; }
+.text-screen .sender-help { margin: 8px 0 16px; font-size: .8em; line-height: 1.4; color: #48566c; text-align: left; }
 .text-screen .sender-number-input { margin-left: 0; width: 100%; border: 0; border-radius: 10px; background: var(--panel); padding: 14px 16px; font: inherit; color: inherit; }
 .text-screen .sender-number-input:disabled { color: #858585; opacity: 1; }
 .text-screen .analyze-button { position: sticky; bottom: 16px; z-index: 2; margin-top: 16px; box-shadow: 0 0 0 8px white; }
