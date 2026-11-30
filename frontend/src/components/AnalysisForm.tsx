@@ -4,8 +4,6 @@ import type { InputType } from '../api/types'
 import { ScreenshotInput } from './ScreenshotInput'
 import { Icon } from './Icons'
 import { LlmReviewNotice } from './LlmReviewNotice'
-import { UrlCheckNotice } from './UrlCheckNotice'
-import { DevelopmentNote } from './DevelopmentNote'
 type Props = {
   content: string
   inputType: InputType
@@ -26,9 +24,10 @@ function fitUrlField(field: HTMLTextAreaElement) {
 
 export function AnalysisForm(props: Props) {
   const textArea = useRef<HTMLTextAreaElement>(null)
-  // 보낸 번호 칸은 선택이라 처음에는 접어 둔다. 적어 둔 번호가 있으면 펼친 채로 둔다.
+  // 보낸 번호 확인은 사용자가 선택한 경우에만 사용한다.
   const [senderOpen, setSenderOpen] = useState(false)
   const showSender = senderOpen || props.senderNumber !== ''
+  useLayoutEffect(() => { setSenderOpen(false) }, [props.inputType])
   const count = characterCount(props.content)
   const url = props.inputType === 'url'
   useLayoutEffect(() => {
@@ -67,7 +66,7 @@ export function AnalysisForm(props: Props) {
     props.onSubmit()
   }
   return (
-    <section className={`input-screen ${url ? 'url-screen' : ''}`}>
+    <section className={`input-screen ${url ? 'url-screen' : props.inputType === 'text' ? 'text-screen' : ''}`}>
       <p className="instruction-panel">
         {props.inputType === 'ocr_text'
           ? '의심스러운 문자 및 카카오톡 화면을 찍거나 캡처해주세요. ‘사진 선택하기’를 눌러 사진을 올려주세요.'
@@ -129,42 +128,23 @@ export function AnalysisForm(props: Props) {
           </div>
           {!url && (
             <div className="sender-field">
-              {!showSender && (
-                <button
-                  className="sender-toggle"
-                  type="button"
-                  disabled={props.loading}
-                  onClick={() => setSenderOpen(true)}
-                >
-                  보낸 번호도 함께 확인하기 (선택)
-                </button>
-              )}
-              {showSender && (
-                <>
-                  <label className="field-label" htmlFor="sender-number">
-                    보낸 번호 (선택)
-                  </label>
-                  <input
-                    id="sender-number"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="off"
-                    maxLength={24}
-                    value={props.senderNumber}
-                    disabled={props.loading}
-                    placeholder="예: 1500-0000"
-                    onChange={(event) =>
-                      props.onSenderNumberChange(event.target.value)
-                    }
-                    aria-describedby="sender-help"
-                  />
-                  <p className="sender-help" id="sender-help">
-                    문자를 보낸 전화번호를 적으면 문자에 적힌 기관 이름과 맞는지
-                    함께 확인해요. 번호는 바꿔서 표시될 수 있어, 번호가 맞아도
-                    안전하다는 뜻은 아니에요.
-                  </p>
-                </>
-              )}
+              <label className="sender-option">
+                <input type="checkbox" checked={showSender} disabled={props.loading}
+                  onChange={event => {
+                    setSenderOpen(event.target.checked)
+                    if (!event.target.checked) props.onSenderNumberChange('')
+                  }} />
+                <span className="sender-option-check" aria-hidden="true"><Icon name="check" /></span>
+                <strong>보낸 번호도 확인하기</strong>
+              </label>
+              <p className="sender-help" id="sender-help">
+                전화번호는 바꿔서 표시될 수 있어, 공식 번호가 맞아도 안전하다는 뜻은 아니에요.
+              </p>
+              <input id="sender-number" className="sender-number-input" aria-label="보낸 번호 (선택)"
+                type="tel" inputMode="tel" autoComplete="off" maxLength={24}
+                value={props.senderNumber} disabled={!showSender || props.loading}
+                placeholder="예: 1500-0000" onChange={event => props.onSenderNumberChange(event.target.value)}
+                aria-describedby="sender-help" />
             </div>
           )}
           {url && (
@@ -182,7 +162,6 @@ export function AnalysisForm(props: Props) {
               {props.error}
             </p>
           )}
-          {!url && <UrlCheckNotice />}
           <LlmReviewNotice />
           <button
             className="primary-button analyze-button"
@@ -195,7 +174,6 @@ export function AnalysisForm(props: Props) {
           </button>
         </form>
       )}
-      {props.inputType === 'text' && <DevelopmentNote />}
     </section>
   )
 }

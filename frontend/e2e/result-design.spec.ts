@@ -47,7 +47,7 @@ for (const [level, label] of [
       await route.fulfill({ response, json: body })
     })
     await page.goto('/#text')
-    await page.getByRole('textbox').fill('은행 담당자입니다. 인증번호를 알려주세요. https://example.invalid/ 에 접속하세요.')
+    await page.getByRole('textbox', { name: '문자 내용' }).fill('은행 담당자입니다. 인증번호를 알려주세요. https://example.invalid/ 에 접속하세요.')
     await page.getByRole('button', { name: '분석하기', exact: true }).click()
     await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
     // 등급 옆에 작은 접미사를 표시한다. 정보 부족은 위험 단계가 아니므로 제외한다.

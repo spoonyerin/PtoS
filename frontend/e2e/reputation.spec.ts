@@ -19,7 +19,7 @@ const ADVISORY = 'https://developers.google.com/safe-browsing/v4/advisory'
 
 test('실제 백엔드(꺼짐)에서는 전송 안내를 숨긴다', async ({ page }) => {
   await page.goto('/#text')
-  await expect(page.getByText(/대조하는 기능은 지금 꺼져 있어요/)).toBeVisible()
+  await expect(page.locator('.input-screen .development-note')).toHaveCount(0)
   await expect(page.getByText(NOTICE)).toHaveCount(0)
 })
 
@@ -27,12 +27,12 @@ for (const [name, handler] of [
   ['켜짐', (route: import('@playwright/test').Route) => route.fulfill({ json: { status: 'ready', mode: 'rules', url_reputation: 'live', llm_review: 'off' } })],
   ['상태 확인 실패', (route: import('@playwright/test').Route) => route.abort()],
 ] as const) {
-  test(`가짜 준비 상태 ${name}이면 문자 입력에는 전송 안내를 보이고 링크·사진 입력에는 없다`, async ({ page }) => {
+  test(`가짜 준비 상태 ${name}여도 문자·링크·사진 입력의 요청한 부연 설명은 숨긴다`, async ({ page }) => {
     await page.route('**/api/v1/health/ready', handler)
     await page.goto('/#text')
     const notice = page.getByRole('note').filter({ hasText: NOTICE })
-    await expect(notice).toContainText(NOTICE)
-    await expect(notice).toContainText('링크 주소는 그대로 보내지 않아요')
+    await expect(notice).toHaveCount(0)
+    await expect(page.locator('.input-screen .development-note')).toHaveCount(0)
     // 새 화면에는 입력 방식 라디오가 없다. 홈 메뉴로 링크·사진 확인 화면에 들어간다.
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page.getByRole('button', { name: '링크 확인하기' }).click()
@@ -95,7 +95,7 @@ for (const [status, label] of [
     })
     await page.goto('/#text')
     await page
-      .getByRole('textbox')
+      .getByRole('textbox', { name: '문자 내용' })
       .fill('은행입니다. 인증번호를 알려주세요. https://example.invalid/test')
     await page.getByRole('button', { name: '분석하기' }).click()
     await expect(

@@ -1630,3 +1630,20 @@ dialog::backdrop {
 .history-my-reply .history-plane { width: 25px; height: 25px; }
 .history-my-reply > strong { color: #48566c; }
 .history-responses .history-my-reply > .history-my-reply-text { color: #111; font-size: 1em; overflow-wrap: anywhere; }
+
+/* Text analysis follows the Figma layout; API fields and limits are unchanged. */
+.text-screen .instruction-panel { background: white; border: 1px solid #dadada; border-radius: 12px; font-size: 1em; word-break: keep-all; overflow-wrap: anywhere; }
+.text-screen .text-field textarea { height: 260px; min-height: 260px; }
+.text-screen .sender-field { margin-top: 10px; }
+.sender-option { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 1em; }
+.sender-option > input { position: absolute; width: 22px; height: 22px; opacity: 0; margin: 0; }
+.sender-option strong { font-weight: 600; }
+.sender-option-check { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; color: #516079; background: #e4e7f1; }
+.sender-option-check svg { width: 18px; height: 18px; stroke-width: 2.3; }
+.sender-option input:checked + .sender-option-check { background: var(--navy); color: white; }
+.sender-option input:focus-visible + .sender-option-check { outline: 2px solid var(--navy); outline-offset: 3px; }
+.sender-option input:disabled ~ * { opacity: .65; }
+.text-screen .sender-help { margin: 8px 8px 16px; font-size: .72em; line-height: 1.4; color: #48566c; }
+.text-screen .sender-number-input { margin-left: 0; width: 100%; border: 0; border-radius: 10px; background: var(--panel); padding: 14px 16px; font: inherit; color: inherit; }
+.text-screen .sender-number-input:disabled { color: #858585; opacity: 1; }
+.text-screen .analyze-button { position: sticky; bottom: 16px; z-index: 2; margin-top: 16px; box-shadow: 0 0 0 8px white; }

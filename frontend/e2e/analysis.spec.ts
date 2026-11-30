@@ -52,7 +52,7 @@ for (const item of cases) {
     await expect(
       page.getByRole('radio', { name: 'URL 직접 입력' }),
     ).toHaveCount(0)
-    await page.getByRole('textbox').fill(item.text)
+    await page.getByRole('textbox', { name: '문자 내용' }).fill(item.text)
     const response = page.waitForResponse(
       (r) =>
         r.url().endsWith('/api/v1/analyses') && r.request().method() === 'POST',
@@ -103,7 +103,7 @@ test('빈 입력과 서버 오류에서 복구한다', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText(
     '문자 내용을 입력해주세요',
   )
-  await page.getByRole('textbox').fill(dangerous)
+  await page.getByRole('textbox', { name: '문자 내용' }).fill(dangerous)
   await page.route('**/api/v1/analyses', (route) =>
     route.fulfill({ status: 503, body: '{}' }),
   )
@@ -111,14 +111,14 @@ test('빈 입력과 서버 오류에서 복구한다', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText(
     '서버에서 분석을 완료하지 못했어요',
   )
-  await expect(page.getByRole('textbox')).toHaveValue(dangerous)
+  await expect(page.getByRole('textbox', { name: '문자 내용' })).toHaveValue(dangerous)
   await page.unroute('**/api/v1/analyses')
   await page.getByRole('button', { name: '분석하기' }).click()
   await expect(
     page.getByRole('heading', { name: '위험', exact: true }),
   ).toBeVisible()
   await page.getByRole('button', { name: '다시 확인하기' }).click()
-  await page.getByRole('textbox').fill('새 문자')
+  await page.getByRole('textbox', { name: '문자 내용' }).fill('새 문자')
   await expect(
     page.getByRole('heading', { name: '위험', exact: true }),
   ).toHaveCount(0)
@@ -133,12 +133,12 @@ test('요청 중 중복 제출을 막는다', async ({ page }) => {
     await route.fulfill({ response })
   })
   await page.goto('/#text')
-  await page.getByRole('textbox').fill(dangerous)
+  await page.getByRole('textbox', { name: '문자 내용' }).fill(dangerous)
   await page.getByRole('button', { name: '분석하기' }).click()
   await expect(
     page.getByRole('button', { name: '분석 요청 중…' }),
   ).toBeDisabled()
-  await expect(page.getByRole('textbox')).toBeDisabled()
+  await expect(page.getByRole('textbox', { name: '문자 내용' })).toBeDisabled()
   await page.locator('form').dispatchEvent('submit')
   await expect(
     page.getByRole('heading', { name: '위험', exact: true }),
@@ -149,7 +149,7 @@ test('요청 중 중복 제출을 막는다', async ({ page }) => {
 test('모바일 화면에서 가로 넘침 없이 결과를 확인한다', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/#text')
-  await page.getByRole('textbox').fill('그거 지금 처리')
+  await page.getByRole('textbox', { name: '문자 내용' }).fill('그거 지금 처리')
   await page.getByRole('button', { name: '분석하기' }).click()
   await expect(
     page.getByRole('heading', { name: '정보 부족', exact: true }),
@@ -174,7 +174,7 @@ test('이모지 뒤의 근거와 URL을 텍스트로 표시하고 직접 접속�
   })
   await page.goto('/#text')
   await page
-    .getByRole('textbox')
+    .getByRole('textbox', { name: '문자 내용' })
     .fill(
       '😀 은행입니다. https://example.invalid/test 에 접속하세요. 인증번호를 알려주세요.',
     )
@@ -196,7 +196,7 @@ test('보낸 번호가 기관 이름과 맞지 않으면 실제 FastAPI가 의�
   const text = '[가상은행] 이번 달 이용 내역을 안내드립니다.'
   await page.goto('/#text')
   await page.getByRole('textbox', { name: '문자 내용' }).fill(text)
-  await page.getByRole('button', { name: '보낸 번호도 함께 확인하기 (선택)' }).click()
+  await page.getByRole('checkbox', { name: '보낸 번호도 확인하기' }).click()
   await page.getByLabel('보낸 번호 (선택)').fill('010-0000-0000')
   const response = page.waitForResponse(
     (r) => r.url().endsWith('/api/v1/analyses') && r.request().method() === 'POST',

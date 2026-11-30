@@ -50,7 +50,7 @@ test('메시지의 구두점과 중복을 처리하고 무효 후보를 구분�
 }) => {
   await page.goto('/#text')
   await page
-    .getByRole('textbox')
+    .getByRole('textbox', { name: '문자 내용' })
     .fill(
       '😀 (HTTPS://EXAMPLE.INVALID:443), 다시 https://example.invalid/. 잘못된 https://-bad.invalid/ 주소입니다.',
     )
@@ -87,7 +87,7 @@ test('직접 잘못된 URL 오류 후 입력을 수정해 재시도한다', asyn
 test('최대 고유 URL 초과를 자르지 않고 안내한다', async ({ page }) => {
   await page.goto('/#text')
   await page
-    .getByRole('textbox')
+    .getByRole('textbox', { name: '문자 내용' })
     .fill(
       Array.from({ length: 11 }, (_, i) => `https://example.invalid/${i}`).join(
         ' ',
