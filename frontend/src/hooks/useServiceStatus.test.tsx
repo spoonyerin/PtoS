@@ -37,7 +37,7 @@ test('서버가 켜져 있어도 문자·링크 입력의 부연 설명을 숨�
   await openPage('링크 확인하기')
   expect(screen.queryByRole('note')).not.toBeInTheDocument()
   expect(screen.queryByText('실제 개인정보는 가리고 입력해주세요.')).not.toBeInTheDocument()
-  expect(screen.queryByText(/Google 위험 사이트 목록과도 대조해요/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Google로 보내 위험 사이트 목록과 대조해요/)).not.toBeInTheDocument()
 })
 
 test('꺼짐이 확인되면 안내를 숨긴다', async () => {
@@ -69,7 +69,7 @@ test('스크린샷 업로드 화면에는 전송 안내가 없다', async () => 
 })
 
 test.each([
-  ['live', /Google 위험 사이트 목록과도 대조해요/],
+  ['live', /Google로 보내 위험 사이트 목록과 대조해요/],
   ['off', /대조하는 기능은 지금 꺼져 있어요/],
 ])('홈 하단 안내는 서버 상태(%s)에 맞춰 바뀌고 고정된 미연결 문구가 없다', async (status, expected) => {
   history.replaceState(null, '', '/')

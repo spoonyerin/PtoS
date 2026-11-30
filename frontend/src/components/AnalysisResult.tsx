@@ -1,11 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { AnalysisResponse } from '../api/types'
 import { riskLevels } from '../riskLevels'
+import { UrlResults } from './UrlResults'
 import { VoiceGuide } from './VoiceGuide'
 import { GoogleAdvisory, isGoogleEvidence } from './GoogleAdvisory'
 import { factorDisplay, resultDescriptions } from '../resultPresentation'
 
-// 결과 맨 아래 고지.
+// 결과 맨 아래 고지. 서버 제한 문장과 같으면 상세 안에서 한 번 더 보여 주지 않는다.
 const DISCLAIMER = '결과는 안전을 보장하지 않아요.'
 
 export function AnalysisResult({
@@ -118,6 +119,41 @@ export function AnalysisResult({
         )}
       </div>
       {children}
+      <details className="result-details">
+        <summary>왜 이렇게 판단했는지 자세히 보기</summary>
+        <p className="result-explanation">{result.explanation}</p>
+        {result.evidence.length > 0 && (
+          <section className="result-section">
+            <h3>문자에서 이런 표현을 찾았어요</h3>
+            <ul className="source-evidence">
+              {result.evidence.map((item) => (
+                <li key={`${item.rule_id}-${item.start}-${item.end}`}>
+                  <strong>{item.label}</strong>
+                  <q style={{ overflowWrap: 'anywhere' }}>{item.snippet}</q>
+                  {/* Google 자료에서 나온 근거에만 Google 표기를 붙인다. 규칙 근거에는 붙이지 않는다. */}
+                  {isGoogleEvidence(item, result.urls) && <GoogleAdvisory />}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {result.urls.length > 0 && <UrlResults urls={result.urls} />}
+        {result.action_guidance.length > 0 && (
+          <div className="result-section actions">
+            <h3>이렇게 해 보세요</h3>
+            <ol>
+              {result.action_guidance.map((action) => (
+                <li key={action}>{action}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+        <div className="result-limitations">
+          {result.limitations.filter((text) => text !== DISCLAIMER).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      </details>
       <p className="result-disclaimer">{DISCLAIMER}</p>
     </section>
   )

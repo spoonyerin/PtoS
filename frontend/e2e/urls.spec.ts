@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-test('직접 IDN URL을 전송하고 상세·외부 링크 없이 결과를 표시한다', async ({
+test('직접 IDN URL을 전송하고 쉬운 링크 결과를 링크 없이 표시한다', async ({
   page,
 }) => {
   const external: string[] = []
@@ -36,7 +36,11 @@ test('직접 IDN URL을 전송하고 상세·외부 링크 없이 결과를 표�
     page.getByRole('heading', { name: '정보 부족', exact: true }),
   ).toBeVisible()
   expect(body.urls[0].original_url).toBe('https://예시.한국/공지')
-  await expect(page.locator('.result-details')).toHaveCount(0)
+  await page.locator('.result-details > summary').click()
+  const section = page.getByRole('region', { name: '문자 속 링크를 확인했어요' })
+  await expect(section).toContainText('https://예시.한국/공지')
+  await expect(section).toContainText('위험 사이트 목록과 대조하지 않았어요')
+  await expect(section).not.toContainText(/정규화|ASCII|xn--/)
   await expect(page.locator('.result-card a, .result-card iframe')).toHaveCount(0)
   expect(external).toEqual([])
   await page.screenshot({ path: 'test-results/url-direct.png', fullPage: true })
@@ -60,7 +64,11 @@ test('메시지의 구두점과 중복을 처리하고 무효 후보를 구분�
   expect(body.urls[1].validation_status).toBe('invalid')
   expect(body.urls[1].reputation.status).toBe('not_requested')
   await expect(page.getByRole('heading', { name: '정보 부족', exact: true })).toBeVisible()
-  await expect(page.locator('.result-details, .result-card a')).toHaveCount(0)
+  await page.locator('.result-details > summary').click()
+  const section = page.getByRole('region', { name: '문자 속 링크를 확인했어요' })
+  await expect(section).toContainText('위험 사이트 목록과 대조하지 않았어요')
+  await expect(section).toContainText('형식이 올바르지 않아')
+  await expect(page.locator('.result-card a')).toHaveCount(0)
 })
 
 test('직접 잘못된 URL 오류 후 입력을 수정해 재시도한다', async ({ page }) => {
@@ -74,7 +82,8 @@ test('직접 잘못된 URL 오류 후 입력을 수정해 재시도한다', asyn
   await page.getByRole('textbox').fill('https://example.invalid/')
   await page.getByRole('button', { name: '분석하기' }).click()
   await expect(page.getByRole('heading', { name: '정보 부족', exact: true })).toBeVisible()
-  await expect(page.locator('.result-details')).toHaveCount(0)
+  await page.locator('.result-details > summary').click()
+  await expect(page.getByRole('region', { name: '문자 속 링크를 확인했어요' })).toContainText('example.invalid')
 })
 
 test('최대 고유 URL 초과를 자르지 않고 안내한다', async ({ page }) => {
@@ -89,7 +98,7 @@ test('최대 고유 URL 초과를 자르지 않고 안내한다', async ({ page 
   await page.getByRole('button', { name: '분석하기' }).click()
   await expect(page.getByRole('alert')).toContainText('10개 이하')
   await expect(
-    page.getByRole('region', { name: 'URL 형식 및 평판' }),
+    page.getByRole('region', { name: '문자 속 링크를 확인했어요' }),
   ).toHaveCount(0)
 })
 

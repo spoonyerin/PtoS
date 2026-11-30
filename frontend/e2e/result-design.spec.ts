@@ -37,7 +37,7 @@ for (const [level, label] of [
   ['dangerous', '위험'], ['suspicious', '의심'],
   ['normal', '정상'], ['insufficient_information', '정보 부족'],
 ]) {
-  test(`가짜 ${label} 응답: 시안 배너·카드·버튼과 상세 영역 제거`, async ({ page }) => {
+  test(`가짜 ${label} 응답: 시안 배너·카드·버튼과 접힌 자세히 보기`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.route('**/api/v1/analyses', async route => {
       const response = await route.fetch()
@@ -65,7 +65,8 @@ for (const [level, label] of [
     await expect(page.locator('.result-buttons button')).toHaveCount(2)
     await expect(page.getByRole('button', { name: '가족에게 공유' })).toBeVisible()
     await expect(page.getByRole('button', { name: '홈으로', exact: true })).toBeVisible()
-    await expect(page.locator('.result-details')).toHaveCount(0)
+    // 자세히 보기는 접힌 상태로 시작한다.
+    await expect(page.locator('.result-details')).not.toHaveAttribute('open', '')
     await expect(page.getByText('공식 사이트와 다른 주소가 발견됐어요.', { exact: true })).toHaveCount(0)
     if (level === 'normal') await expect(page.getByText('뚜렷한 위험 신호가 없어요.', { exact: true })).toBeVisible()
     // Uploaded SVG assets must load successfully, including the empty-state icon.

@@ -51,7 +51,7 @@ for (const [name, handler] of [
 for (const status of [
   'unknown', 'auth_error', 'rate_limited', 'timeout', 'malicious',
 ]) {
-  test(`가짜 평판 ${status} 응답에서도 위험 요소 요약·Google 표기와 비링크를 유지한다`, async ({
+  test(`가짜 평판 ${status} 응답에서도 위험 요소 요약·쉬운 링크 결과·Google 표기와 비링크를 유지한다`, async ({
     page,
   }) => {
     const external: string[] = []
@@ -97,7 +97,12 @@ for (const status of [
     await expect(
       page.getByRole('heading', { name: '위험', exact: true }),
     ).toBeVisible()
-    await expect(page.locator('.result-details, .source-evidence')).toHaveCount(0)
+    await page.locator('.result-details > summary').click()
+    const urls = page.getByRole('region', { name: '문자 속 링크를 확인했어요' })
+    await expect(urls).toContainText('https://example.invalid/test')
+    await expect(urls).toContainText(status === 'malicious' ? '위험한 사이트일 수 있다는 보고가 있어요' : '안전하다는 뜻은 아니에요')
+    await expect(urls).toContainText('잘못 표시할 수 있어요')
+    await expect(urls).not.toContainText(/SHA-256|캐시|SOCIAL_ENGINEERING/)
     await expect(page.locator('a[href*="example.invalid"]')).toHaveCount(0)
     if (status === 'malicious') {
       // 요약 카드도 Google 경고 카드에만 표기한다 (C1).

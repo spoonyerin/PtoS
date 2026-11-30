@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
@@ -86,8 +87,9 @@ test('문자만 전송하고 위험 요소를 표시한다. 다시 수정하면 
     input_type: 'text',
     content: '<script>수정한 문자</script>',
   })
-  expect(screen.getByText('인증번호·개인정보 요구')).toBeInTheDocument()
-  expect(screen.queryByText('인증번호 요구를 확인했어요.')).not.toBeInTheDocument()
+  expect(document.querySelector('.evidence-item')).toHaveTextContent('인증번호·개인정보 요구')
+  // 서버 설명과 원문 근거는 접힌 "자세히 보기" 안에 있다.
+  expect(screen.getByText('인증번호 요구를 확인했어요.').closest('details')).not.toHaveAttribute('open')
   expect(screen.getByText('결과는 안전을 보장하지 않아요.')).toBeInTheDocument()
   fireEvent.change(text, { target: { value: '새 문자' } })
   expect(
@@ -172,13 +174,14 @@ test('근거의 HTML 형태 문자열을 이미지나 링크로 해석하지 않
   })
   await userEvent.click(screen.getByRole('button', { name: '분석하기' }))
   expect(
-    await screen.findByText(response.evidence[0].snippet),
+    (await screen.findAllByText(response.evidence[0].snippet))[0],
   ).toBeInTheDocument()
+  expect(document.querySelector('.source-evidence q')).toHaveTextContent(response.evidence[0].snippet)
   expect(document.querySelector('.result-card img[src=x]')).toBeNull()
   expect(document.querySelector('.result-card a')).toBeNull()
 })
 
-test('URL 직접 입력을 전송하고 상세 영역 없이 결과를 표시한다', async () => {
+test('URL 직접 입력을 전송하고 주소와 미연결 상태를 링크 없이 표시한다', async () => {
   const url = 'https://예시.한국/공지'
   const body = ruleResponse()
   body.risk_level = 'insufficient_information'
@@ -223,8 +226,10 @@ test('URL 직접 입력을 전송하고 상세 영역 없이 결과를 표시한
     input_type: 'url',
     content: url,
   })
-  expect(screen.queryByText('분석 근거와 행동 안내 자세히 보기')).not.toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'URL 형식 및 평판' })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByText('왜 이렇게 판단했는지 자세히 보기'))
+  const links = screen.getByRole('region', { name: '문자 속 링크를 확인했어요' })
+  expect(links).toHaveTextContent('위험 사이트 목록과 대조하지 않았어요')
+  expect(within(links).getByText(url)).toBeInTheDocument()
   expect(document.querySelector('.result-card a')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: '다시 확인하기' }))
   await userEvent.click(screen.getByRole('button', { name: '홈으로 돌아가기' }))

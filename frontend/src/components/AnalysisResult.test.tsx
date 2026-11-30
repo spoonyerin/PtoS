@@ -37,11 +37,15 @@ test('Google 근거에만 Google 표기를 붙이고 규칙 근거에는 붙이�
   const googleCard = Array.from(cards).find(card => card.textContent?.includes('URL 위협 목록의 전체 해시 일치'))!
   expect(within(ruleCard as HTMLElement).queryByRole('link')).toBeNull()
   expect(within(googleCard as HTMLElement).getByRole('link', { name: 'Advisory provided by Google' })).toHaveAttribute('href', GOOGLE_ADVISORY_URL)
-  // 상세 영역 없이 Google 요약 카드에만 고정 Advisory 링크가 있다.
-  const links = screen.getAllByRole('link')
-  expect(links).toHaveLength(1)
-  expect(document.querySelector('.result-details')).toBeNull()
-  expect(screen.queryByRole('heading', { name: '이렇게 행동하세요' })).not.toBeInTheDocument()
+  // 접힌 상세 영역에서도 Google 근거와 Google 경고 주소에만 고정 Advisory 링크가 붙는다.
+  const details = document.querySelector('.result-details') as HTMLDetailsElement
+  expect(details).not.toBeNull()
+  expect(details.open).toBe(false)
+  const ruleEvidence = within(details).getByText('인증번호를 알려주세요').closest('li')!
+  expect(within(ruleEvidence).queryByRole('link', { hidden: true })).toBeNull()
+  expect(within(details).getByRole('heading', { name: '이렇게 해 보세요', hidden: true })).toBeInTheDocument()
+  const links = screen.getAllByRole('link', { hidden: true })
+  expect(links).toHaveLength(3)
   expect(links.every(a => a.getAttribute('href') === GOOGLE_ADVISORY_URL)).toBe(true)
 })
 

@@ -223,9 +223,9 @@ p {
   object-fit: contain;
 }
 .development-note {
-  font-size: 0.65em;
-  line-height: 1.5;
-  color: #697182;
+  font-size: 0.85em;
+  line-height: 1.6;
+  color: #556074;
   margin: 20px 0 0;
 }
 .page-header {
@@ -721,12 +721,13 @@ textarea::placeholder {
   margin: 28px 0 12px;
   border-top: 1px solid #e1e4ea;
   padding-top: 14px;
-  font-size: 0.85em;
 }
 .result-details summary {
-  color: #515c72;
+  color: #2f3a4f;
+  font-weight: 700;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 48px;
+  padding-top: 10px;
   line-height: 1.5;
 }
 .result-explanation {
@@ -753,12 +754,12 @@ textarea::placeholder {
 }
 .result-limitations {
   margin-top: 18px;
-  color: #667085;
+  color: #556074;
   font-size: 0.9em;
 }
 .result-disclaimer {
-  color: #697182;
-  font-size: 0.65em;
+  color: #556074;
+  font-size: 0.85em;
   margin-top: 14px;
 }
 @media (max-width: 360px) {
@@ -1670,3 +1671,7 @@ dialog.notice-dialog { width: min(400px, calc(100% - 40px)); min-height: 240px; 
 .guide-official-links > a > span { min-width: 0; overflow-wrap: anywhere; }
 .guide-source { margin-top: 24px; font-size: .7em; line-height: 1.5; color: #627087; }
 .guide-source a { color: #48566c; text-underline-offset: 3px; }
+
+.url-results .url-original { font-weight: 700; overflow-wrap: anywhere; }
+.url-results li > p { margin: 6px 0; line-height: 1.6; }
+.url-results .url-provider-note { color: #556074; font-size: 0.9em; }
