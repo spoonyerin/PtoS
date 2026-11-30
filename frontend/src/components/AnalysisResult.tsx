@@ -1,12 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { AnalysisResponse } from '../api/types'
 import { riskLevels } from '../riskLevels'
-import { UrlResults } from './UrlResults'
 import { VoiceGuide } from './VoiceGuide'
 import { GoogleAdvisory, isGoogleEvidence } from './GoogleAdvisory'
 import { factorDisplay, resultDescriptions } from '../resultPresentation'
 
-// 결과 맨 아래 고지. 서버 제한 문장과 같으면 상세 안에서 한 번 더 보여 주지 않는다.
+// 결과 맨 아래 고지.
 const DISCLAIMER = '결과는 안전을 보장하지 않아요.'
 
 export function AnalysisResult({
@@ -87,9 +86,9 @@ export function AnalysisResult({
                   </h4>
                   <p>
                     {signal?.description ??
-                      '분석에서 확인한 신호예요. 아래 상세 근거와 행동 안내를 확인하세요.'}
+                      '분석에서 확인한 위험 신호예요. 공식 경로로 확인하세요.'}
                   </p>
-                  {/* 요약 카드도 Google 자료에서 나온 경고일 때만 Google 표기를 붙인다. 상세 근거는 기본으로 접혀 있다. */}
+                  {/* 요약 카드도 Google 자료에서 나온 경고일 때만 Google 표기를 붙인다. */}
                   {evidence.some((item) => isGoogleEvidence(item, result.urls)) && (
                     <GoogleAdvisory />
                   )}
@@ -119,39 +118,6 @@ export function AnalysisResult({
         )}
       </div>
       {children}
-      <details className="result-details">
-        <summary>분석 근거와 행동 안내 자세히 보기</summary>
-        <p className="result-explanation">{result.explanation}</p>
-        {result.evidence.length > 0 && (
-          <section className="result-section">
-            <h3>입력에서 확인한 표현</h3>
-            <ul className="source-evidence">
-              {result.evidence.map((item) => (
-                <li key={`${item.rule_id}-${item.start}-${item.end}`}>
-                  <strong>{item.label}</strong>
-                  <q style={{ overflowWrap: 'anywhere' }}>{item.snippet}</q>
-                  {/* Google 자료에서 나온 근거에만 Google 표기를 붙인다. 규칙 근거에는 붙이지 않는다. */}
-                  {isGoogleEvidence(item, result.urls) && <GoogleAdvisory />}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <UrlResults urls={result.urls} />
-        <div className="result-section actions">
-          <h3>이렇게 행동하세요</h3>
-          <ol>
-            {result.action_guidance.map((action) => (
-              <li key={action}>{action}</li>
-            ))}
-          </ol>
-        </div>
-        <div className="result-limitations">
-          {result.limitations.filter((text) => text !== DISCLAIMER).map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </div>
-      </details>
       <p className="result-disclaimer">{DISCLAIMER}</p>
     </section>
   )

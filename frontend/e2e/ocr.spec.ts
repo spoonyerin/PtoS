@@ -74,10 +74,7 @@ test('실제 한국어 Tesseract: 미리보기 → OCR → 수정·명시적 확
   expect(analysis).toEqual([
     { input_type: 'ocr_text', content: edited, ocr_confirmed: true },
   ])
-  await page.locator('.result-details > summary').click()
-  await expect(
-    page.getByRole('region', { name: 'URL 형식 및 평판' }),
-  ).toContainText('평판 조회 미연결')
+  await expect(page.locator('.result-details')).toHaveCount(0)
   await page.getByRole('button', { name: '다시 확인하기' }).click()
   // 분석 완료 후의 편집도 즉시 해제되어야 한다. URL 후보 응답은 일부러 보류한다.
   let resumeReview!: () => void

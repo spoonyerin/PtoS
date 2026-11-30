@@ -67,7 +67,7 @@ test.each([
       screen.getByRole('button', { name: '확인한 내용으로 분석하기' }),
     )
     await screen.findByRole('heading', { name: /^위험$/ })
-    expect(screen.getByText('이전 분석의 설명입니다.')).toBeInTheDocument()
+    expect(document.querySelector('.result-card')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '다시 확인하기' }))
     expect(screen.getByRole('checkbox')).toBeChecked()
     fireEvent.change(screen.getByRole('textbox'), { target: { value: edited } })

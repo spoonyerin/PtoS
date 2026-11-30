@@ -8,7 +8,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
@@ -73,7 +72,7 @@ test('문자 입력 화면에는 결과 선택과 요청한 부연 설명을 표
   expect(screen.queryByText(/주소에서 만든 일부 정보/)).not.toBeInTheDocument()
 })
 
-test('문자만 전송하고 근거를 표시한다. 다시 수정하면 이전 결과를 지운다', async () => {
+test('문자만 전송하고 위험 요소를 표시한다. 다시 수정하면 이전 결과를 지운다', async () => {
   const fetchMock = vi
     .fn()
     .mockResolvedValue(new Response(JSON.stringify(ruleResponse())))
@@ -87,12 +86,12 @@ test('문자만 전송하고 근거를 표시한다. 다시 수정하면 이전 
     input_type: 'text',
     content: '<script>수정한 문자</script>',
   })
-  expect(screen.getByText('인증번호 요구를 확인했어요.')).toBeInTheDocument()
-  expect(screen.getByText('인증번호를 알려주세요')).toBeInTheDocument()
+  expect(screen.getByText('인증번호·개인정보 요구')).toBeInTheDocument()
+  expect(screen.queryByText('인증번호 요구를 확인했어요.')).not.toBeInTheDocument()
   expect(screen.getByText('결과는 안전을 보장하지 않아요.')).toBeInTheDocument()
   fireEvent.change(text, { target: { value: '새 문자' } })
   expect(
-    screen.queryByText('인증번호 요구를 확인했어요.'),
+    screen.queryByRole('heading', { name: '위험' }),
   ).not.toBeInTheDocument()
 })
 
@@ -161,6 +160,8 @@ test('근거의 HTML 형태 문자열을 이미지나 링크로 해석하지 않
   const response = ruleResponse()
   response.evidence[0].snippet =
     '인증번호 <img src=x onerror=alert(1)> 알려주세요'
+  response.risk_factors = [response.evidence[0].snippet]
+  response.evidence[0].label = response.evidence[0].snippet
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue(new Response(JSON.stringify(response))),
@@ -173,11 +174,11 @@ test('근거의 HTML 형태 문자열을 이미지나 링크로 해석하지 않
   expect(
     await screen.findByText(response.evidence[0].snippet),
   ).toBeInTheDocument()
-  expect(document.querySelector('.source-evidence img')).toBeNull()
+  expect(document.querySelector('.result-card img[src=x]')).toBeNull()
   expect(document.querySelector('.result-card a')).toBeNull()
 })
 
-test('URL 직접 입력을 전송하고 주소와 미연결 상태를 링크 없이 표시한다', async () => {
+test('URL 직접 입력을 전송하고 상세 영역 없이 결과를 표시한다', async () => {
   const url = 'https://예시.한국/공지'
   const body = ruleResponse()
   body.risk_level = 'insufficient_information'
@@ -218,19 +219,12 @@ test('URL 직접 입력을 전송하고 주소와 미연결 상태를 링크 없
   })
   await userEvent.click(screen.getByRole('button', { name: '분석하기' }))
   await screen.findByRole('heading', { name: '정보 부족' })
-  await userEvent.click(screen.getByText('분석 근거와 행동 안내 자세히 보기'))
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
     input_type: 'url',
     content: url,
   })
-  expect(
-    screen.getByRole('region', { name: 'URL 형식 및 평판' }),
-  ).toHaveTextContent('평판 조회 미연결')
-  expect(
-    within(screen.getByRole('region', { name: 'URL 형식 및 평판' })).getByText(
-      url,
-    ),
-  ).toBeInTheDocument()
+  expect(screen.queryByText('분석 근거와 행동 안내 자세히 보기')).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'URL 형식 및 평판' })).not.toBeInTheDocument()
   expect(document.querySelector('.result-card a')).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: '다시 확인하기' }))
   await userEvent.click(screen.getByRole('button', { name: '홈으로 돌아가기' }))

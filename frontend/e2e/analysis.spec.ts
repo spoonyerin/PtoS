@@ -73,20 +73,18 @@ for (const item of cases) {
     await expect(
       page.getByRole('heading', { name: item.label, exact: true }),
     ).toBeVisible()
-    await page.locator('.result-details > summary').click()
+    await expect(page.locator('.result-details')).toHaveCount(0)
     await expect(
       page.getByText('결과는 안전을 보장하지 않아요.', { exact: true }),
     ).toHaveCount(1)
     await expect(
       page.getByRole('heading', { name: '이렇게 행동하세요' }),
-    ).toBeVisible()
+    ).toHaveCount(0)
     for (const evidence of body.evidence) {
       expect(
         Array.from(item.text).slice(evidence.start, evidence.end).join(''),
       ).toBe(evidence.snippet)
-      await expect(
-        page.locator('q').filter({ hasText: evidence.snippet }),
-      ).toBeVisible()
+      await expect(page.locator('.evidence-item').filter({ hasText: evidence.label })).toBeVisible()
     }
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
     if (item.level === 'dangerous')
@@ -165,7 +163,7 @@ test('모바일 화면에서 가로 넘침 없이 결과를 확인한다', async
   })
 })
 
-test('이모지 뒤의 근거와 URL을 텍스트로 표시하고 직접 접속하지 않는다', async ({
+test('이모지와 URL이 포함된 문자 분석 뒤 상세 영역과 외부 접속이 없다', async ({
   page,
 }) => {
   const external: string[] = []
@@ -182,12 +180,7 @@ test('이모지 뒤의 근거와 URL을 텍스트로 표시하고 직접 접속�
   await expect(
     page.getByRole('heading', { name: '위험', exact: true }),
   ).toBeVisible()
-  await page.locator('.result-details > summary').click()
-  await expect(
-    page
-      .locator('q')
-      .filter({ hasText: 'https://example.invalid/test 에 접속하세요' }),
-  ).toBeVisible()
+  await expect(page.locator('.result-details, .source-evidence')).toHaveCount(0)
   await expect(page.locator('.result-card a')).toHaveCount(0)
   expect(external).toEqual([])
 })

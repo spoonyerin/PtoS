@@ -48,14 +48,10 @@ for (const [name, handler] of [
 }
 
 // These are explicitly FAKE reputation response UI checks, never Google calls.
-for (const [status, label] of [
-  ['unknown', '안전 판정 아님'],
-  ['auth_error', '인증 오류'],
-  ['rate_limited', '호출 제한'],
-  ['timeout', '시간 초과'],
-  ['malicious', '전체 SHA-256 해시 일치'],
+for (const status of [
+  'unknown', 'auth_error', 'rate_limited', 'timeout', 'malicious',
 ]) {
-  test(`가짜 평판 ${status} 표시와 원문 근거·비링크를 브라우저로 확인한다`, async ({
+  test(`가짜 평판 ${status} 응답에서도 위험 요소 요약·Google 표기와 비링크를 유지한다`, async ({
     page,
   }) => {
     const external: string[] = []
@@ -101,35 +97,18 @@ for (const [status, label] of [
     await expect(
       page.getByRole('heading', { name: '위험', exact: true }),
     ).toBeVisible()
-    await page.locator('.result-details > summary').click()
-    await expect(
-      page.locator('q').filter({ hasText: '인증번호를 알려주세요' }),
-    ).toBeVisible()
-    const urls = page.getByRole('region', { name: 'URL 형식 및 평판' })
-    await expect(urls).toContainText(label)
-    await expect(urls).toContainText('Google Safe Browsing')
-    await expect(urls).toContainText('안전한 사이트를 위험으로 잘못 표시할 수 있어요')
-    // 사용자 URL은 링크가 아니다. 화면의 링크는 Google 경고에 붙는 고정 Advisory 주소뿐이다.
-    await expect(urls.locator('img, iframe')).toHaveCount(0)
+    await expect(page.locator('.result-details, .source-evidence')).toHaveCount(0)
     await expect(page.locator('a[href*="example.invalid"]')).toHaveCount(0)
     if (status === 'malicious') {
-      await expect(urls).toContainText('위험한 사이트일 수 있다는 보고가 있어요')
-      const urlEvidence = page.locator('li').filter({ has: page.locator('q', { hasText: 'https://example.invalid/test' }) })
-      await expect(urlEvidence.getByRole('link', { name: 'Advisory provided by Google' })).toHaveAttribute('href', ADVISORY)
-      const ruleEvidence = page.locator('li').filter({ has: page.locator('q', { hasText: '인증번호를 알려주세요' }) })
-      await expect(ruleEvidence.getByRole('link')).toHaveCount(0)
       // 요약 카드도 Google 경고 카드에만 표기한다 (C1).
       const googleCard = page.locator('.evidence-item').filter({ hasText: 'URL 위협 목록의 전체 해시 일치' })
       await expect(googleCard.getByRole('link', { name: 'Advisory provided by Google' })).toHaveAttribute('href', ADVISORY)
       const ruleCard = page.locator('.evidence-item').filter({ hasText: '인증번호·개인정보 요구' })
       await expect(ruleCard.getByRole('link')).toHaveCount(0)
-      await expect(urls.locator('a')).toHaveCount(1)
-      await expect(urls.locator('a')).toHaveAttribute('href', ADVISORY)
       const hrefs = await page.locator('a[href]').evaluateAll(links => links.map(a => a.getAttribute('href')))
       expect(hrefs.length).toBeGreaterThan(0)
       expect(hrefs.every(href => href === ADVISORY || href === '#main')).toBe(true)
     } else {
-      await expect(urls.locator('a')).toHaveCount(0)
       await expect(page.getByText('Advisory provided by Google')).toHaveCount(0)
     }
     expect(external).toEqual([])

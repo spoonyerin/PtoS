@@ -37,7 +37,7 @@ for (const [level, label] of [
   ['dangerous', '위험'], ['suspicious', '의심'],
   ['normal', '정상'], ['insufficient_information', '정보 부족'],
 ]) {
-  test(`가짜 ${label} 응답: 시안 배너·카드·버튼 및 상세 근거`, async ({ page }) => {
+  test(`가짜 ${label} 응답: 시안 배너·카드·버튼과 상세 영역 제거`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.route('**/api/v1/analyses', async route => {
       const response = await route.fetch()
@@ -65,7 +65,7 @@ for (const [level, label] of [
     await expect(page.locator('.result-buttons button')).toHaveCount(2)
     await expect(page.getByRole('button', { name: '가족에게 공유' })).toBeVisible()
     await expect(page.getByRole('button', { name: '홈으로', exact: true })).toBeVisible()
-    await expect(page.locator('.result-details')).not.toHaveAttribute('open', '')
+    await expect(page.locator('.result-details')).toHaveCount(0)
     await expect(page.getByText('공식 사이트와 다른 주소가 발견됐어요.', { exact: true })).toHaveCount(0)
     if (level === 'normal') await expect(page.getByText('뚜렷한 위험 신호가 없어요.', { exact: true })).toBeVisible()
     // Uploaded SVG assets must load successfully, including the empty-state icon.
@@ -121,8 +121,6 @@ for (const [level, label] of [
     await expect(page.locator('.result-status-copy')).toHaveCSS('text-align', 'left')
     await expect(page.locator('.result-banner p span')).toHaveCount(2)
     await page.screenshot({ path: `test-results/result-${level}-large.png`, fullPage: true })
-    await page.locator('.result-details > summary').click()
-    await expect(page.getByRole('region', { name: 'URL 형식 및 평판' })).toContainText('평판 조회 미연결')
-    if (level !== 'normal') await expect(page.locator('q').filter({ hasText: '인증번호를 알려주세요' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '이렇게 행동하세요' })).toHaveCount(0)
   })
 }
