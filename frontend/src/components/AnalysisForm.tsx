@@ -5,6 +5,7 @@ import { ScreenshotInput } from './ScreenshotInput'
 import { Icon } from './Icons'
 import { LlmReviewNotice } from './LlmReviewNotice'
 type Props = {
+  visible?: boolean
   content: string
   inputType: InputType
   loading: boolean
@@ -77,6 +78,7 @@ export function AnalysisForm(props: Props) {
       </p>
       {props.inputType === 'ocr_text' ? (
         <ScreenshotInput
+          visible={props.visible}
           loading={props.loading}
           analysisError={props.error}
           onChange={props.onReset}

@@ -228,6 +228,7 @@ export default function App() {
             )}
             <div hidden={!!analysis.result}>
               <AnalysisForm
+                visible={!analysis.result}
                 content={content}
                 inputType={page}
                 loading={analysis.status === 'loading'}

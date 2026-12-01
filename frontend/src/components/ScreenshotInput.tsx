@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from './Icons'
 import { useOcr, useOcrReview } from '../hooks/useOcr'
 import { characterCount } from '../input'
 import { LlmReviewNotice } from './LlmReviewNotice'
 
 type Props = {
+  visible?: boolean
   loading: boolean
   analysisError: string | null
   onChange: () => void
@@ -24,6 +25,11 @@ export function ScreenshotInput(props: Props) {
   const [fileError, setFileError] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [confirmed, setConfirmed] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)
+  const reviewDialog = useRef<HTMLDialogElement>(null)
+  const reviewHeading = useRef<HTMLHeadingElement>(null)
+  const readButton = useRef<HTMLButtonElement>(null)
+  const visible = props.visible !== false
   const selection = useRef(0)
   const fileInput = useRef<HTMLInputElement>(null)
   const ocr = useOcr()
@@ -32,8 +38,28 @@ export function ScreenshotInput(props: Props) {
     if (ocr.result) {
       setText(ocr.result.text)
       setConfirmed(false)
+      setReviewOpen(true)
     }
   }, [ocr.result])
+  useLayoutEffect(() => {
+    const dialog = reviewDialog.current
+    if (!dialog) return
+    if (reviewOpen && visible) {
+      if (!dialog.open) {
+        dialog.showModal()
+        reviewHeading.current?.focus({ preventScroll: true })
+      }
+    } else if (dialog.open) {
+      dialog.close()
+      if (visible) readButton.current?.focus({ preventScroll: true })
+    }
+  }, [reviewOpen, visible])
+  useEffect(() => {
+    if (!reviewOpen || !visible) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [reviewOpen, visible])
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview)
@@ -50,6 +76,7 @@ export function ScreenshotInput(props: Props) {
   function clear(resetInput = true) {
     if (resetInput && fileInput.current) fileInput.current.value = ''
     selection.current++
+    setReviewOpen(false)
     setFile(null)
     setPreview(null)
     setFileError(null)
@@ -92,6 +119,19 @@ export function ScreenshotInput(props: Props) {
           error instanceof Error ? error.message : '이미지를 읽지 못했어요.',
         )
     }
+  }
+  function closeReview() {
+    if (props.loading) return
+    setReviewOpen(false)
+    if (ocr.loading) ocr.reset()
+  }
+  function readPhoto() {
+    if (!file || ocr.loading || props.loading) return
+    props.onChange()
+    setText('')
+    setConfirmed(false)
+    setReviewOpen(true)
+    void ocr.submit(file)
   }
   function analyze(event: FormEvent) {
     event.preventDefault()
@@ -185,116 +225,56 @@ export function ScreenshotInput(props: Props) {
           // First read the image; the review form still requires confirmation before risk analysis.
           aria-label={ocr.loading ? '글자 읽는 중…' : '사진 글자 읽기'}
           disabled={!file || ocr.loading || props.loading}
-          onClick={() => {
-            if (!file) return
-            props.onChange()
-            setText('')
-            setConfirmed(false)
-            void ocr.submit(file)
-          }}
+          ref={readButton}
+          onClick={readPhoto}
         >
           <Icon name="search" />
           {ocr.loading ? '글자 읽는 중…' : '사진 글자 읽기'}
         </button>
       }
-      {ocr.loading && (
-        <p role="status">글자를 읽고 있어요. 위험 분석은 아직 하지 않아요.</p>
-      )}
-      {ocr.error && (
-        <p role="alert" className="error-message">
-          {ocr.error}
-        </p>
-      )}
-      {ocr.result && (
-        <form onSubmit={analyze} noValidate>
-          <h3>추출 내용 확인·수정</h3>
-          {ocr.result.warnings.filter(warning => !hiddenOcrNotices.has(warning)).map((warning) => (
-            <p className="hint" key={warning}>
-              {warning}
-            </p>
-          ))}
-          <label className="field-label" htmlFor="ocr-text">
-            추출한 문자와 URL (수정 가능)
-          </label>
-          <textarea
-            id="ocr-text"
-            rows={8}
-            value={text}
-            disabled={props.loading}
-            onChange={(event) => {
-              setText(event.target.value)
-              setConfirmed(false)
-              props.onChange()
-            }}
-          />
-          <p>{characterCount(text).toLocaleString()} / 10,000자</p>
-          <section aria-labelledby="ocr-urls">
-            <h3 id="ocr-urls">수정한 내용의 URL 후보</h3>
-            <p>
-              주소를 열거나 평판을 조회하지 않았어요. 주소가 끊기거나 틀렸다면
-              위 텍스트에서 원본을 보고 직접 수정해주세요.
-            </p>
-            {review.loading ? (
-              <p role="status">URL 후보를 갱신하고 있어요.</p>
-            ) : review.error ? (
-              <>
-                <p role="alert">{review.error}</p>
-                <button type="button" onClick={review.retry}>
-                  URL 후보 다시 확인
-                </button>
-              </>
-            ) : review.urls.length ? (
-              <ul>
-                {review.urls.map((url, i) => (
-                  <li key={i} style={{ overflowWrap: 'anywhere' }}>
-                    {url.original_url} ·{' '}
-                    {url.validation_status === 'valid'
-                      ? '형식 확인'
-                      : '형식 확인 필요'}{' '}
-                    · 조회 안 함
-                    {url.warnings.map((w) => (
-                      <p key={w}>{w}</p>
-                    ))}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>
-                현재 텍스트에서 URL 후보를 찾지 못했어요. 원본에 URL이 있는지
-                직접 확인해주세요.
-              </p>
-            )}
-          </section>
-          <p>
-            읽을 수 없는 글자나 URL은 추측하지 마세요. 확인할 수 없다면 이미지를
-            다시 올리거나 문자 직접 입력으로 바꿔주세요.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              checked={confirmed}
-              disabled={!review.ready || props.loading || !text.trim()}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            추출한 문자와 URL을 원본과 비교해 확인했습니다.
-          </label>
-          {props.analysisError && (
-            <p role="alert" className="error-message">
-              {props.analysisError}
-            </p>
-          )}
-          <LlmReviewNotice />
-          <button
-            className="primary-button"
-            type="submit"
-            disabled={
-              !confirmed || !review.ready || props.loading || !text.trim()
-            }
-          >
-            {props.loading ? '분석 요청 중…' : '확인한 내용으로 분석하기'}
-          </button>
-        </form>
-      )}
+      {ocr.result && !reviewOpen && <button type="button" className="secondary-button ocr-reopen" onClick={() => setReviewOpen(true)}>추출 내용 다시 확인하기</button>}
+      <dialog ref={reviewDialog} className="ocr-review-dialog" aria-labelledby="ocr-review-title" aria-describedby={ocr.result ? 'ocr-review-description' : undefined}
+        onCancel={event => { event.preventDefault(); closeReview() }}>
+        <header className="ocr-review-header">
+          <h2 id="ocr-review-title" ref={reviewHeading} tabIndex={-1}>추출 내용 확인·수정</h2>
+          <button type="button" className="icon-button" aria-label="추출 내용 팝업 닫기" disabled={props.loading} onClick={closeReview}><Icon name="close" /></button>
+        </header>
+        {ocr.loading ? <div className="ocr-review-state" role="status"><span className="ocr-reading-spinner" aria-hidden="true" /><p>사진에서 글자를 읽고 있어요.</p></div>
+          : ocr.error ? <div className="ocr-review-state"><p role="alert">{ocr.error}</p><button type="button" className="secondary-button" onClick={readPhoto}>다시 읽기</button></div>
+          : ocr.result && <form className="ocr-review-form" onSubmit={analyze} noValidate>
+            <div className="ocr-review-body">
+              <p id="ocr-review-description" className="ocr-review-copy">내용을 확인하고, 필요한 부분을 수정하거나 개인정보를 가려 주세요.</p>
+              {ocr.result.warnings.filter(warning => !hiddenOcrNotices.has(warning)).map(warning => <p className="hint" key={warning}>{warning}</p>)}
+              <label className="sr-only" htmlFor="ocr-text">추출한 문자와 URL (수정 가능)</label>
+              <textarea id="ocr-text" rows={8} value={text} disabled={props.loading}
+                onChange={event => { setText(event.target.value); setConfirmed(false); props.onChange() }} />
+              <p className="ocr-review-count">{characterCount(text).toLocaleString()} / 10,000자</p>
+              <section className="ocr-review-link-section" aria-labelledby="ocr-urls">
+                <h3 id="ocr-urls">문자에서 찾은 URL 링크</h3>
+                <p className="ocr-review-link-help">정확한 글자를 확인할 수 없으면 복사하여 ‘문자 확인하기’를 사용해 주세요.</p>
+                {review.loading ? <p className="hint" role="status">링크를 확인하고 있어요.</p>
+                  : review.error ? <><p role="alert">{review.error}</p><button type="button" className="secondary-button" onClick={review.retry}>링크 다시 확인하기</button></>
+                    : review.urls.length ? <ul className="ocr-review-urls">{review.urls.map((url, i) => <li key={i}>
+                      <span>{url.original_url}</span>
+                      {url.validation_status !== 'valid' && <p>사진 속 주소와 같은지 다시 확인해 주세요.</p>}
+                      {url.warnings.map(warning => <p key={warning}>{warning}</p>)}
+                    </li>)}</ul>
+                      : <p className="hint">읽어 온 내용에서 링크를 찾지 못했어요. 사진에 링크가 있다면 위 내용을 확인해 주세요.</p>}
+              </section>
+            </div>
+            <div className="ocr-review-footer">
+              <label className="ocr-review-confirm"><input type="checkbox" checked={confirmed}
+                disabled={!review.ready || props.loading || !text.trim()} onChange={event => setConfirmed(event.target.checked)} />
+                <span>사진과 비교해 내용과 링크를 확인했어요.</span>
+              </label>
+              {props.analysisError && <p className="error-message" role="alert">{props.analysisError}</p>}
+              <LlmReviewNotice />
+              <button className="primary-button" type="submit" disabled={!confirmed || !review.ready || props.loading || !text.trim()}>
+                {props.loading ? '분석 요청 중…' : '확인한 내용으로 분석하기'}
+              </button>
+            </div>
+          </form>}
+      </dialog>
     </div>
   )
 }

@@ -1685,3 +1685,35 @@ dialog.notice-dialog { width: min(400px, calc(100% - 40px)); min-height: 240px; 
 .photo-remove svg { width: 100%; height: 100%; stroke-width: 2.8; }
 .has-preview .photo-reselect { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 12px; background: white; color: var(--navy); border: 1px solid var(--navy); border-radius: 8px; font-size: .95em; font-weight: 700; }
 .photo-reselect svg { width: 22px; height: 22px; }
+
+dialog.ocr-review-dialog { width: min(440px, calc(100% - 32px)); height: min(680px, calc(100dvh - 64px)); max-height: calc(100dvh - 48px); margin: auto; padding: 20px; border: 0; border-radius: 12px; background: white; color: #17223e; font: inherit; box-shadow: 0 8px 40px #17223e22; overflow: hidden; }
+dialog.ocr-review-dialog[open] { display: flex; flex-direction: column; }
+.ocr-review-dialog::backdrop { background: #0006; }
+.ocr-review-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+.ocr-review-header h2 { margin: 0; font-size: 1.04em; line-height: 1.4; }
+.ocr-review-header h2:focus { outline: none; }
+.ocr-review-header .icon-button { width: 32px; height: 32px; min-height: 32px; padding: 4px; }
+.ocr-review-header svg { width: 24px; height: 24px; stroke-width: 2; }
+.ocr-review-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ocr-review-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 3px; }
+.ocr-review-copy { font-size: .78em; line-height: 1.4; color: #48566c; margin: 10px 0; }
+.ocr-review-dialog #ocr-text { display: block; width: 100%; height: clamp(170px, 28dvh, 260px); min-height: 170px; margin: 0; padding: 14px; border: 0; border-radius: 10px; background: var(--panel); color: #17223e; font: inherit; font-size: .78em; line-height: 1.7; resize: vertical; }
+.ocr-review-count { font-size: .72em; margin: 6px 0 0; line-height: 1.4; }
+.ocr-review-link-section { margin-top: 24px; }
+.ocr-review-link-section h3 { font-size: .9em; line-height: 1.4; margin: 0 0 6px; }
+.ocr-review-link-help { font-size: .73em; line-height: 1.4; color: #48566c; margin: 0 0 14px; }
+.ocr-review-urls { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ocr-review-urls li { padding: 12px; border-radius: 10px; background: var(--panel); overflow-wrap: anywhere; font-size: .76em; }
+.ocr-review-urls p { margin: 5px 0 0; color: #48566c; line-height: 1.4; }
+.ocr-review-footer { flex-shrink: 0; padding-top: 20px; }
+.ocr-review-confirm { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; font-size: .73em; line-height: 1.4; }
+.ocr-review-confirm input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: var(--navy); }
+.ocr-review-footer .primary-button { min-height: 56px; padding: 12px 8px; font-size: 1em; border-radius: 10px; }
+.ocr-review-footer .error-message, .ocr-review-footer .llm-review-notice { font-size: .73em; }
+.ocr-review-state { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 16px; text-align: center; font-size: .9em; }
+.ocr-review-state p { margin: 0; }
+.ocr-reading-spinner { width: 36px; height: 36px; border: 3px solid #e4e7ef; border-top-color: var(--navy); border-radius: 50%; animation: ocr-reading-spin 1s linear infinite; }
+.ocr-reopen { width: 100%; margin-top: 12px; }
+@keyframes ocr-reading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ocr-reading-spinner { animation: none; } }
+@media (max-height: 540px) { dialog.ocr-review-dialog { height: calc(100dvh - 20px); max-height: calc(100dvh - 20px); padding: 14px; } .ocr-review-footer { padding-top: 12px; } }

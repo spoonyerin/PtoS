@@ -1,6 +1,10 @@
 beforeEach(() => {
   history.replaceState(null, '', '/#text')
   vi.stubGlobal('scrollTo', vi.fn())
+  HTMLDialogElement.prototype.showModal ??= function () {}
+  HTMLDialogElement.prototype.close ??= function () {}
+  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) { this.open = true })
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (this: HTMLDialogElement) { this.open = false })
 })
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

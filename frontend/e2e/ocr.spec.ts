@@ -40,10 +40,11 @@ test('실제 한국어 Tesseract: 미리보기 → OCR → 수정·명시적 확
   const content = page.getByRole('textbox', {
     name: '추출한 문자와 URL (수정 가능)',
   })
+  await expect(page.getByRole('dialog', { name: '추출 내용 확인·수정' })).toBeVisible()
   await expect(content).toHaveValue(/은행 담당자입니다/)
   await expect(content).toHaveValue(/인증번호를 알려주세요/)
   await expect(
-    page.getByRole('region', { name: '수정한 내용의 URL 후보' }),
+    page.getByRole('region', { name: '문자에서 찾은 URL 링크' }),
   ).toContainText('https://example.invalid/notice')
   expect(analysis).toHaveLength(0)
   const submit = page.getByRole('button', { name: '확인한 내용으로 분석하기' })
@@ -56,7 +57,7 @@ test('실제 한국어 Tesseract: 미리보기 → OCR → 수정·명시적 확
   await content.fill(edited)
   await expect(checkbox).not.toBeChecked()
   await expect(submit).toBeDisabled()
-  const urls = page.getByRole('region', { name: '수정한 내용의 URL 후보' })
+  const urls = page.getByRole('region', { name: '문자에서 찾은 URL 링크' })
   await expect(urls).toContainText('/corrected')
   await expect(urls.locator('a')).toHaveCount(0)
   await checkbox.check()
@@ -153,6 +154,7 @@ for (const [code, message] of [
     await expect(page.getByRole('alert')).toContainText('직접 입력')
     await expect(page.getByRole('textbox')).toHaveCount(0)
     expect(calls).toBe(0)
+    await page.getByRole('button', { name: '추출 내용 팝업 닫기' }).click()
     await page.getByRole('button', { name: '홈으로 돌아가기' }).click()
     await page
       .getByRole('button', { name: '문자 확인하기', exact: true })
@@ -170,7 +172,7 @@ test('가짜 OCR: 이미지 변경·취소 후 이전 확인과 결과를 제거
     .getByRole('button', { name: '사진 글자 읽기', exact: true })
     .click()
   await expect(
-    page.getByRole('region', { name: '수정한 내용의 URL 후보' }),
+    page.getByRole('region', { name: '문자에서 찾은 URL 링크' }),
   ).toContainText('/O0l1')
   await page.getByRole('checkbox').check()
   await page.getByLabel('스크린샷 선택').setInputFiles({
@@ -222,4 +224,35 @@ test('사진 화면은 요청한 설명을 숨기고 개별 진단·확인 후 �
   await expect(submit).toBeEnabled()
   await page.getByRole('textbox', { name: '추출한 문자와 URL (수정 가능)' }).fill('수정한 문자입니다.')
   await expect(submit).toBeDisabled()
+})
+
+test('OCR 팝업은 수정·개인정보 가리기와 닫기·다시 열기를 지원한다', async ({ page }) => {
+  await page.route('**/api/v1/ocr', route => route.fulfill({ json: fake }))
+  const analyses: string[] = []
+  page.on('request', request => { if (request.url().endsWith('/api/v1/analyses')) analyses.push(request.url()) })
+  await upload(page)
+  await page.getByRole('button', { name: '사진 글자 읽기', exact: true }).scrollIntoViewIfNeeded()
+  const scroll = await page.evaluate(() => window.scrollY)
+  await page.getByRole('button', { name: '사진 글자 읽기', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '추출 내용 확인·수정' })
+  await expect(dialog).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+  const editor = dialog.getByRole('textbox', { name: '추출한 문자와 URL (수정 가능)' })
+  const edited = '주소는 ***로 가렸어요. https://example.invalid/review'
+  await editor.fill(edited)
+  await expect(dialog.getByRole('region', { name: '문자에서 찾은 URL 링크' })).toContainText('/review')
+  await dialog.getByRole('checkbox').check()
+  await editor.fill(edited + ' 수정')
+  await expect(dialog.getByRole('checkbox')).not.toBeChecked()
+  await expect(dialog.getByRole('button', { name: '확인한 내용으로 분석하기' })).toBeDisabled()
+  await dialog.getByRole('button', { name: '추출 내용 팝업 닫기' }).click()
+  await expect(dialog).not.toBeVisible()
+  await page.getByRole('button', { name: '추출 내용 다시 확인하기' }).click()
+  await expect(editor).toHaveValue(edited + ' 수정')
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await expect(page.getByRole('button', { name: '사진 글자 읽기', exact: true })).toBeFocused()
+  expect(analyses).toEqual([])
+  await page.getByRole('button', { name: '선택한 사진 삭제' }).click()
+  await expect(page.getByRole('button', { name: '추출 내용 다시 확인하기' })).toHaveCount(0)
 })
