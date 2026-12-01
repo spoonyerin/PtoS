@@ -8,9 +8,6 @@ import { FamilyNotificationButton, FamilyNotifications } from './components/fami
 import { Icon } from './components/Icons'
 import { useAnalysis } from './hooks/useAnalysis'
 import type { InputType } from './api/types'
-import {
-  DevelopmentNote,
-} from './components/DevelopmentNote'
 type Page = 'home' | InputType | 'family'
 const readPage = (): Page =>
   ['text', 'url', 'ocr_text'].includes(location.hash.slice(1))
@@ -187,7 +184,6 @@ export default function App() {
                 </button>
               ))}
             </nav>
-            <DevelopmentNote />
           </main>
         </>
       ) : (

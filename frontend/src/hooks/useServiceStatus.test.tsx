@@ -68,13 +68,11 @@ test('스크린샷 업로드 화면에는 전송 안내가 없다', async () => 
   expect(screen.queryByRole('note')).toBeNull()
 })
 
-test.each([
-  ['live', /Google로 보내 위험 사이트 목록과 대조해요/],
-  ['off', /대조하는 기능은 지금 꺼져 있어요/],
-])('홈 하단 안내는 서버 상태(%s)에 맞춰 바뀌고 고정된 미연결 문구가 없다', async (status, expected) => {
+test.each(['live', 'off'])('서버 상태(%s)와 관계없이 홈 하단의 작은 설명을 숨긴다', async status => {
   history.replaceState(null, '', '/')
   renderWith(ready(status))
-  await screen.findByText(expected)
+  await screen.findByTestId(`status-${status}`)
+  expect(document.querySelector('.development-note')).toBeNull()
   expect(screen.queryByText(/아직 연결되지 않았어요/)).toBeNull()
 })
 

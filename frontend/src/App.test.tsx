@@ -266,11 +266,11 @@ beforeAll(() => {
   HTMLDialogElement.prototype.close ??= function () {}
 })
 
-test('홈과 알림에는 고정된 "연결되지 않았어요" 문구 대신 상태에 맞는 안내를 보인다 (상태 미확인)', async () => {
+test('홈 하단 설명은 숨기고 알림에는 가족 이용 상태를 표시한다', async () => {
   history.replaceState(null, '', '/')
   stubDialog()
   render(<App />)
-  expect(screen.getByText(/대조하는 기능이 켜져 있는지 확인하지 못했어요/)).toBeInTheDocument()
+  expect(document.querySelector('.development-note')).toBeNull()
   expect(screen.queryByText(FALSE_FIXED_NOTE)).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: '알림' }))
   const dialog = screen.getByRole('dialog', { name: '알림' })
