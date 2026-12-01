@@ -230,3 +230,19 @@ test.each([true, false])('프리미엄 %s에서도 두 역할의 가족을 한 �
   await userEvent.click(screen.getByRole('button', { name: '수정하기' }))
   expect(screen.getAllByRole('button', { name: '연결 끊기' })).toHaveLength(2)
 })
+
+const homeLink = (id: string, role: 'guardian' | 'protected', name: string, status: 'connected' | 'pending' = 'connected') => ({
+  id, role, name, relation: role === 'guardian' ? 'child' : null, status,
+  invite_expires_at: status === 'pending' ? '2026-12-02T01:00:00+00:00' : null,
+})
+test.each([
+  { name: '보호자 한 명', premium: false, links: [homeLink('p1', 'protected', '엄마')], detail: '✓ 엄마 님과 연결 완료' },
+  { name: '고령자 한 명', premium: true, links: [homeLink('g1', 'guardian', '우리 딸♥')], detail: '✓ 우리 딸♥ 님과 연결 완료' },
+  { name: '두 역할과 수락 대기 혼합', premium: true, links: [homeLink('g1', 'guardian', '우리 딸♥'), homeLink('p1', 'protected', '동생'), homeLink('g2', 'guardian', '우리 아들', 'pending')], detail: '✓ 우리 딸♥ 님 외 1명과 연결 완료' },
+])('홈 연결 안내를 역할과 무관하게 표시한다: $name', async ({ premium, links, detail }) => {
+  saveDeviceToken('device-token-123456')
+  history.replaceState(null, '', '/')
+  renderApp(server({ 'GET /api/v1/family/me': () => json(summary({ premium, links })) }))
+  expect(await screen.findByText(detail)).toHaveClass('is-connected')
+  expect(screen.queryByText('✓ 가족을 지켜 주고 있어요')).toBeNull()
+})

@@ -6,7 +6,7 @@ export function FamilyHomeTile({ go }: { go: (hash: string) => void }) {
   const family = useFamily()
   const summary = family.summary
   const premium = !!summary?.premium
-  const connected = summary?.links.filter(link => link.role === 'guardian' && link.status === 'connected') ?? []
+  const connected = summary?.links.filter(link => link.status === 'connected') ?? []
   const protecting = summary?.links.some(link => link.role === 'protected') ?? false
   const active = premium || protecting
   const unconfirmed = family.available && !summary && !!readDeviceToken()
@@ -15,11 +15,11 @@ export function FamilyHomeTile({ go }: { go: (hash: string) => void }) {
     : unconfirmed ? '이용 상태를 다시 확인해 주세요.'
     : !active ? '프리미엄 이용권으로 사용할 수 있어요.'
     : connected.length ? `✓ ${connected[0].name} 님${connected.length > 1 ? ` 외 ${connected.length - 1}명` : ''}과 연결 완료`
-      : protecting ? '✓ 가족을 지켜 주고 있어요' : '가족을 연결해 보세요.'
+      : '가족을 연결해 보세요.'
   return <button className={`family-protection-card family-tile${active ? ' active' : ''}`} onClick={() => go(!family.available || unconfirmed || active ? 'family' : 'family/premium')}>
     <span className="family-card-top" aria-hidden="true"><span className="family-card-icon"><span className="family-people-glyph" />{family.available && !unconfirmed && !active && <span className="family-card-lock">🔒</span>}</span><Icon name="chevron" /></span>
     <strong>가족 보호</strong>
-    <small>{detail}</small>
+    <small className={family.available && active && connected.length > 0 ? 'is-connected' : undefined}>{detail.replace('연결 완료', '연결\u00a0완료')}</small>
   </button>
 }
 

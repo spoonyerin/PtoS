@@ -785,3 +785,5 @@
 .family-avatar.avatar-rose { background: #f4dfe7; color: #a34e70; }
 .family-avatar.avatar-sand { background: #faf0cf; color: #947133; }
 .family-avatar.avatar-teal { background: #d9efef; color: #2c777b; }
+
+.family-protection-card.family-tile small.is-connected { color: #19733f; }
