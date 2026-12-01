@@ -17,9 +17,17 @@ export function FamilyHeader({ title, onBack, titleRef }: { title: string; onBac
   </header>
 }
 
-export function Avatar({ name, tone }: { name: string; tone?: 'gold' | 'blue' }) {
-  return <span className={`family-avatar${tone ? ` ${tone}` : ''}`} aria-hidden="true">
-    <svg viewBox="0 0 44 44" focusable="false"><text x="22" y="22" textAnchor="middle" dominantBaseline="central">{initial(name)}</text></svg>
+const avatarTones = ['lavender', 'sky', 'mint', 'peach', 'rose', 'sand', 'teal'] as const
+
+export function Avatar({ name }: { name: string }) {
+  // Deterministic variation: the same displayed name keeps its color across renders.
+  const hash = Array.from(name.trim().normalize('NFC')).reduce(
+    (value, char) => Math.imul(value ^ char.codePointAt(0)!, 16777619) >>> 0,
+    2166136261,
+  )
+  const tone = avatarTones[hash % avatarTones.length]
+  return <span className={`family-avatar avatar-${tone}`} aria-hidden="true">
+    <svg viewBox="0 0 44 44" focusable="false"><text x="22" y="20.5" textAnchor="middle" dominantBaseline="central">{initial(name)}</text></svg>
   </span>
 }
 

@@ -112,7 +112,7 @@ function ProtectPage({ go, titleRef }: PageProps) {
           {guardians.length === 0 && <p className="family-empty">아직 연결된 가족이 없어요.</p>}
           <ul className="family-link-list">
             {guardians.map(link => <li key={link.id}>
-              <Avatar name={link.name} tone={link.relation === 'sibling' ? 'gold' : undefined} />
+              <Avatar name={link.name} />
               <span className="family-link-name"><strong>{link.name}</strong>{link.relation && <small>{relationLabels[link.relation]}</small>}</span>
               {editing
                 ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>
@@ -127,7 +127,7 @@ function ProtectPage({ go, titleRef }: PageProps) {
         <div className="family-panel">
         <ul className="family-link-list">
           {protectedLinks.map(link => <li key={link.id}>
-            <Avatar name={link.name} tone={link.relation === 'sibling' ? 'gold' : undefined} />
+            <Avatar name={link.name} />
             <span className="family-link-name"><strong>{link.name}</strong><small>확인 요청을 받아요</small></span>
             {editing
               ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>

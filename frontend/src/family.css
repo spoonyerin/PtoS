@@ -776,3 +776,12 @@
 .family-records-main .family-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; margin: 0; padding: 14px 8px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #666; font-weight: 400; box-shadow: none; }
 .family-records-main .family-tabs button.selected { color: var(--navy); border-bottom-color: var(--navy); font-weight: 700; box-shadow: none; }
 @media (max-width: 360px) { .family-records-main { --records-gutter: 16px; } }
+
+
+.family-avatar.avatar-lavender { background: #e6dff5; color: #7650b5; }
+.family-avatar.avatar-sky { background: #dce9f8; color: #3d6fa9; }
+.family-avatar.avatar-mint { background: #dcefe5; color: #287656; }
+.family-avatar.avatar-peach { background: #fae5d6; color: #9c603d; }
+.family-avatar.avatar-rose { background: #f4dfe7; color: #a34e70; }
+.family-avatar.avatar-sand { background: #faf0cf; color: #947133; }
+.family-avatar.avatar-teal { background: #d9efef; color: #2c777b; }
