@@ -739,3 +739,33 @@
 .guardian-requester .family-avatar { background: #ccebd7; color: #149d39; }
 
 .family-tabs button { box-shadow: none; }
+
+/* Family protection follows the compact, outlined Figma cards. */
+.family-protect-main { padding-top: 0; }
+.family-protect-main .family-section { margin-top: 0; margin-bottom: 24px; }
+.family-protect-main .family-section-heading { min-height: 36px; margin-bottom: 10px; }
+.family-protect-main .family-section-heading h2, .family-protect-main .family-section > h2 { font-size: 1.15em; margin-bottom: 10px; }
+.family-protect-main .family-section-heading h2 { margin-bottom: 0; }
+.family-protect-main .family-manage { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; min-height: 36px; font-size: .85em; color: #666; text-decoration: none; }
+.family-protect-main .family-edit-icon { width: 14px; height: 14px; }
+.family-protect-main .family-panel { padding: 0; background: white; border: 1px solid #d6d6d6; border-radius: 12px; overflow: hidden; }
+.family-protect-main .family-link-list { gap: 0; }
+.family-protect-main .family-link-list li { min-height: 78px; padding: 12px 18px; gap: 16px; border-color: #d6d6d6; }
+.family-protect-main .family-link-name strong { line-height: 1.3; overflow-wrap: anywhere; }
+.family-protect-main .family-link-name small { margin-top: 3px; line-height: 1.3; }
+.family-protect-main .family-chip { font-size: .72em; padding: 5px 12px; line-height: 1.3; font-weight: 600; }
+.family-protect-main .family-chip.pending { background: #e7e6f3; color: #777e9c; }
+.family-protect-main .family-add { width: calc(100% - 36px); margin: 8px 18px 16px; min-height: 54px; padding: 12px; font-size: 1.04em; border-radius: 10px; }
+.family-protect-main > .family-feedback:empty { display: none; }
+.family-protect-main .family-menu .family-row { padding: 18px 20px; min-height: 90px; flex-wrap: nowrap; }
+.family-protect-main .family-row strong { font-size: 1.04em; line-height: 1.35; }
+.family-protect-main .family-row small { font-size: .83em; line-height: 1.35; margin-top: 4px; }
+.family-protect-main .family-row-state { font-size: .9em; }
+.family-protect-main .family-row .family-feedback:empty { display: none; }
+.family-avatar > svg { display: block; width: 100%; height: 100%; }
+.family-avatar text { fill: currentColor; font-family: inherit; font-size: 24px; font-weight: inherit; }
+@media (max-width: 360px) {
+  .family-protect-main .family-link-list li { padding-inline: 14px; gap: 10px; }
+  .family-protect-main .family-menu .family-row { padding-inline: 16px; gap: 8px; }
+  .family-protect-main .family-chip { padding-inline: 8px; }
+}

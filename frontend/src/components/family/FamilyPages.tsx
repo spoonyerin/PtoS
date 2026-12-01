@@ -101,22 +101,22 @@ function ProtectPage({ go, titleRef }: PageProps) {
   const auto = summary?.auto_alert
   return <>
     <FamilyHeader title="가족 보호" onBack={() => go('')} titleRef={titleRef} />
-    <main id="main" tabIndex={-1} className="flow-main family-main">
+    <main id="main" tabIndex={-1} className="flow-main family-main family-protect-main">
       {summary?.premium && <section className="family-section" aria-labelledby="guardians-title">
         <div className="family-section-heading">
           <h2 id="guardians-title">연결된 가족</h2>
-          {guardians.length > 0 && <button type="button" className="text-button" onClick={() => setEditing(!editing)}>
+          {guardians.length > 0 && <button type="button" className="text-button family-manage" onClick={() => setEditing(!editing)}><span className="family-edit-icon" aria-hidden="true" />
             {editing ? '완료' : '수정하기'}</button>}
         </div>
         <div className="family-panel">
           {guardians.length === 0 && <p className="family-empty">아직 연결된 가족이 없어요.</p>}
           <ul className="family-link-list">
             {guardians.map(link => <li key={link.id}>
-              <Avatar name={link.name} />
+              <Avatar name={link.name} tone={link.relation === 'sibling' ? 'gold' : undefined} />
               <span className="family-link-name"><strong>{link.name}</strong>{link.relation && <small>{relationLabels[link.relation]}</small>}</span>
               {editing
                 ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>
-                : <span className={`family-chip ${link.status}`}>{link.status === 'connected' ? '✓ 연결 완료' : '… 수락 대기'}</span>}
+                : <span className={`family-chip ${link.status}`}>{link.status === 'connected' ? '연결 완료' : '수락 대기'}</span>}
             </li>)}
           </ul>
           <button className="primary-button family-add" onClick={() => go('family/connect')}>+ 가족 {guardians.length ? '더 ' : ''}연결하기</button>
@@ -127,11 +127,11 @@ function ProtectPage({ go, titleRef }: PageProps) {
         <div className="family-panel">
         <ul className="family-link-list">
           {protectedLinks.map(link => <li key={link.id}>
-            <Avatar name={link.name} />
+            <Avatar name={link.name} tone={link.relation === 'sibling' ? 'gold' : undefined} />
             <span className="family-link-name"><strong>{link.name}</strong><small>확인 요청을 받아요</small></span>
             {editing
               ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>
-              : <span className="family-chip connected">✓ 연결 완료</span>}
+              : <span className="family-chip connected">연결 완료</span>}
           </li>)}
         </ul>
         </div>

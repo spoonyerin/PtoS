@@ -17,8 +17,10 @@ export function FamilyHeader({ title, onBack, titleRef }: { title: string; onBac
   </header>
 }
 
-export function Avatar({ name }: { name: string }) {
-  return <span className="family-avatar" aria-hidden="true">{initial(name)}</span>
+export function Avatar({ name, tone }: { name: string; tone?: 'gold' | 'blue' }) {
+  return <span className={`family-avatar${tone ? ` ${tone}` : ''}`} aria-hidden="true">
+    <svg viewBox="0 0 44 44" focusable="false"><text x="22" y="22" textAnchor="middle" dominantBaseline="central">{initial(name)}</text></svg>
+  </span>
 }
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 보인다.

@@ -53,7 +53,7 @@ test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', 
 
   // 고령자: 가족 보호 화면에 연결 완료로 보인다.
   await page.goto(`${BASE}/#family`)
-  await expect(page.getByText('✓ 연결 완료')).toBeVisible()
+  await expect(page.getByText('연결 완료', { exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/family-protect.png', fullPage: true })
   await page.goto(`${BASE}/`)
   await expect(page.getByRole('button', { name: /가족 보호.*우리 딸 님과 연결 완료/ })).toBeVisible()
