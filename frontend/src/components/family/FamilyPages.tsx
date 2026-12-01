@@ -90,6 +90,7 @@ function ProtectPage({ go, titleRef }: PageProps) {
   useEffect(() => { void family.refresh() }, [family.refresh])
   const guardians = summary?.links.filter(link => link.role === 'guardian') ?? []
   const protectedLinks = summary?.links.filter(link => link.role === 'protected') ?? []
+  const links = [...guardians, ...protectedLinks]
   if (!summary?.premium && protectedLinks.length === 0) {
     if (family.loading && !summary) return <FamilyHeader title="가족 보호" onBack={() => go('')} titleRef={titleRef} />
     return <PremiumPage go={go} titleRef={titleRef} />
@@ -102,41 +103,26 @@ function ProtectPage({ go, titleRef }: PageProps) {
   return <>
     <FamilyHeader title="가족 보호" onBack={() => go('')} titleRef={titleRef} />
     <main id="main" tabIndex={-1} className="flow-main family-main family-protect-main">
-      {summary?.premium && <section className="family-section" aria-labelledby="guardians-title">
+      <section className="family-section" aria-labelledby="guardians-title">
         <div className="family-section-heading">
           <h2 id="guardians-title">연결된 가족</h2>
-          {guardians.length > 0 && <button type="button" className="text-button family-manage" onClick={() => setEditing(!editing)}><span className="family-edit-icon" aria-hidden="true" />
+          {links.length > 0 && <button type="button" className="text-button family-manage" onClick={() => setEditing(!editing)}><span className="family-edit-icon" aria-hidden="true" />
             {editing ? '완료' : '수정하기'}</button>}
         </div>
         <div className="family-panel">
-          {guardians.length === 0 && <p className="family-empty">아직 연결된 가족이 없어요.</p>}
+          {links.length === 0 && <p className="family-empty">아직 연결된 가족이 없어요.</p>}
           <ul className="family-link-list">
-            {guardians.map(link => <li key={link.id}>
+            {links.map(link => <li key={link.id}>
               <Avatar name={link.name} />
-              <span className="family-link-name"><strong>{link.name}</strong>{link.relation && <small>{relationLabels[link.relation]}</small>}</span>
+              <span className="family-link-name"><strong>{link.name}</strong>{link.role === 'protected' ? <small>확인 요청을 받아요</small> : link.relation && <small>{relationLabels[link.relation]}</small>}</span>
               {editing
                 ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>
                 : <span className={`family-chip ${link.status}`}>{link.status === 'connected' ? '연결 완료' : '수락 대기'}</span>}
             </li>)}
           </ul>
-          <button className="primary-button family-add" onClick={() => go('family/connect')}>+ 가족 {guardians.length ? '더 ' : ''}연결하기</button>
+          {summary?.premium && <button className="primary-button family-add" onClick={() => go('family/connect')}>+ 가족 {links.length ? '더 ' : ''}연결하기</button>}
         </div>
-      </section>}
-      {protectedLinks.length > 0 && <section className="family-section" aria-labelledby="protected-title">
-        <h2 id="protected-title">내가 지켜 주는 가족</h2>
-        <div className="family-panel">
-        <ul className="family-link-list">
-          {protectedLinks.map(link => <li key={link.id}>
-            <Avatar name={link.name} />
-            <span className="family-link-name"><strong>{link.name}</strong><small>확인 요청을 받아요</small></span>
-            {editing
-              ? <button type="button" className="family-chip danger" onClick={() => remove(link.id, link.name)}>연결 끊기</button>
-              : <span className="family-chip connected">연결 완료</span>}
-          </li>)}
-        </ul>
-        </div>
-        {!summary?.premium && <button type="button" className="text-button" onClick={() => setEditing(!editing)}>{editing ? '완료' : '연결 관리'}</button>}
-      </section>}
+      </section>
       <p className="family-feedback" role="status">{message}</p>
       <section className="family-section" aria-labelledby="features-title">
         <h2 id="features-title">가족 보호 기능</h2>

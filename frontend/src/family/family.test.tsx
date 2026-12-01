@@ -212,3 +212,21 @@ test('가족 보호를 시작하지 않은 기기에서 알림을 열어도 기�
   expect(await screen.findByText(/아직 알림이 없어요. 가족을 연결하면/)).toBeInTheDocument()
   expect(fetchMock.mock.calls.every(([url]) => url === '/api/v1/health/ready')).toBe(true)
 })
+
+test.each([true, false])('프리미엄 %s에서도 두 역할의 가족을 한 목록에서 보고 관리한다', async premium => {
+  saveDeviceToken('device-token-123456')
+  history.replaceState(null, '', '/#family')
+  const links = [
+    { id: 'guardian-1', role: 'guardian', name: '우리 딸', relation: 'child', status: 'pending', invite_expires_at: '2026-12-02T01:00:00+00:00' },
+    { id: 'protected-1', role: 'protected', name: '동생', relation: null, status: 'connected', invite_expires_at: null },
+  ]
+  renderApp(server({ 'GET /api/v1/family/me': () => json(summary({ premium, links })) }))
+  expect(await screen.findByRole('heading', { name: '연결된 가족', exact: true })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: '내가 지켜 주는 가족' })).toBeNull()
+  expect(document.querySelectorAll('.family-link-list')).toHaveLength(1)
+  expect(screen.getByText('우리 딸').closest('li')).toHaveTextContent('자식수락 대기')
+  expect(screen.getByText('동생').closest('li')).toHaveTextContent('확인 요청을 받아요연결 완료')
+  expect(screen.queryByRole('button', { name: '+ 가족 더 연결하기' }) !== null).toBe(premium)
+  await userEvent.click(screen.getByRole('button', { name: '수정하기' }))
+  expect(screen.getAllByRole('button', { name: '연결 끊기' })).toHaveLength(2)
+})
