@@ -620,6 +620,8 @@ export interface components {
             factor_codes: components["schemas"]["FactorCode"][];
             /** Auto */
             auto: boolean;
+            /** Content */
+            content: string | null;
             /**
              * Created At
              * Format: date-time
@@ -651,6 +653,8 @@ export interface components {
              * @default false
              */
             auto: boolean;
+            /** Content */
+            content?: string | null;
         };
         /** FamilyShareResponse */
         FamilyShareResponse: {

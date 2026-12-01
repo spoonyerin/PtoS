@@ -17,6 +17,13 @@ async function expectNoSecrets(page: Page) {
   for (const secret of SECRETS) expect(text).not.toContain(secret)
 }
 
+// 직접 공유한 원문은 일반 텍스트로만 보이고, 주소를 링크로 만들지 않는다.
+async function expectSharedMessage(page: Page) {
+  const message = page.locator('.family-shared-message')
+  await expect(message).toHaveText(MESSAGE)
+  await expect(page.locator('a[href*="private.invalid"]')).toHaveCount(0)
+}
+
 test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', async ({ page, browser }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -66,13 +73,14 @@ test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', 
   const sheet = page.getByRole('dialog', { name: '가족에게 공유하기' })
   await expect(sheet.getByRole('checkbox', { name: /우리 딸/ })).toBeChecked()
   await expect(sheet.getByText('인증번호·개인정보 요구')).toBeVisible()
-  await expectNoSecrets(page)
+  await expect(sheet.getByText('입력한 문자 원문도 함께 보내요.', { exact: false })).toBeVisible()
+  await expectSharedMessage(page)
   await page.screenshot({ path: 'test-results/family-send-preview.png' })
   await sheet.getByRole('button', { name: '공유하기' }).click()
   await expect(sheet.getByText('우리 딸 님에게 결과를 보냈어요.')).toBeVisible()
   await expect(sheet.getByText('우리 딸 님이 확인하는 중')).toBeVisible()
 
-  // 보호자: 홈 알림 → 받은 요청 → 의견 보내기. 원문·URL·번호는 보이지 않는다.
+  // 보호자: 홈 알림 → 받은 요청 → 의견 보내기. 직접 공유한 원문을 일반 텍스트로 본다.
   await guardian.goto(`${BASE}/`)
   const bell = guardian.getByRole('button', { name: '알림', exact: true })
   await expect(bell).toHaveAccessibleDescription('확인 대기 요청 1건, 새 의견 0건')
@@ -84,7 +92,7 @@ test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', 
   await expect(notifications).not.toBeVisible()
   await expect(guardian.getByText('엄마 님이 확인을 요청했어요.')).toBeVisible()
   await expect(guardian.getByText('인증번호·개인정보 요구')).toBeVisible()
-  await expectNoSecrets(guardian)
+  await expectSharedMessage(guardian)
   await guardian.screenshot({ path: 'test-results/family-guardian-request.png', fullPage: true })
   await guardian.getByRole('radio', { name: '위험해 보여요.' }).check()
   await guardian.getByRole('button', { name: '의견 보내기' }).click()
@@ -112,6 +120,10 @@ test('초대 → 수락 → 확인 요청 → 의견 → 자동 알림 흐름', 
   await guardian.goto(`${BASE}/#family/records/received`)
   await expect(guardian.getByText(/자동 알림/).first()).toBeVisible({ timeout: 12_000 })
   await expect(guardian.getByRole('button', { name: /엄마 님이 요청/ })).toHaveCount(2)
+  // 자동 알림에는 원문이 오지 않는다.
+  await guardian.getByRole('button', { name: /엄마 님이 요청/ }).first().click()
+  await expect(guardian.getByText('자동 알림이라 문자 원문은 오지 않았어요.', { exact: false })).toBeVisible()
+  await expectNoSecrets(guardian)
   await guardianContext.close()
 })
 

@@ -38,19 +38,18 @@ test('가족 화면 주소를 해석한다', () => {
   expect(parseFamilyRoute('#family/invite/tok%2B')).toEqual({ name: 'invite', token: 'tok+' })
 })
 
-test('확인 요청에는 위험 요소 코드만 넣고 원문·URL은 넣지 않는다', async () => {
+test('직접 공유하는 확인 요청에는 위험 요소 코드와 원문만 넣고 근거 목록·보낸 번호는 넣지 않는다', async () => {
   saveDeviceToken('device-token-123456')
   const fetchMock = vi.fn().mockResolvedValue(json({ request_ids: ['r1'] }, 201))
   vi.stubGlobal('fetch', fetchMock)
   const result = shareFixture()
-  await familyApi.sendRequests({ link_ids: ['l1'], risk_level: result.risk_level, factor_codes: factorCodes(result) })
+  await familyApi.sendRequests({ link_ids: ['l1'], risk_level: result.risk_level, factor_codes: factorCodes(result), content: '문자 원문' })
   const [url, init] = fetchMock.mock.calls[0]
   expect(url).toBe('/api/v1/family/requests')
   expect(init.headers.Authorization).toBe('Bearer device-token-123456')
   const body = JSON.parse(init.body)
-  expect(Object.keys(body).sort()).toEqual(['factor_codes', 'link_ids', 'risk_level'])
-  for (const item of result.evidence) expect(init.body).not.toContain(item.snippet)
-  for (const url of result.urls) expect(init.body).not.toContain(url.original_url)
+  expect(Object.keys(body).sort()).toEqual(['content', 'factor_codes', 'link_ids', 'risk_level'])
+  expect(body.content).toBe('문자 원문')
 })
 
 test('서버가 기기를 모르면 저장한 기기 열쇠를 지운다', async () => {
@@ -112,12 +111,12 @@ test('홈의 가족 보호 카드에서 시연용 프리미엄을 시작하고 �
   expect(location.hash).toBe('#family/connect')
 })
 
-test('받은 확인 요청에 의견을 보내고, 원문 없이 위험 단계와 위험 요소만 보인다', async () => {
+test('받은 확인 요청에 의견을 보내고, 공유한 원문을 일반 텍스트로 보여 준다', async () => {
   saveDeviceToken('device-token-123456')
   history.replaceState(null, '', '/#family/request/r1')
   const item = {
     id: 'r1', box: 'received', name: '엄마', risk_level: 'dangerous', factor_codes: ['LINK_CLICK'], auto: false,
-    created_at: '2026-11-25T01:00:00+00:00', expires_at: '2026-12-02T01:00:00+00:00', viewed_at: '2026-11-25T01:01:00+00:00', reply: null,
+    content: '택배가 반송됐어요.\n<b>확인</b> https://example.invalid/a', created_at: '2026-11-25T01:00:00+00:00', expires_at: '2026-12-02T01:00:00+00:00', viewed_at: '2026-11-25T01:01:00+00:00', reply: null,
   }
   let sentBody = ''
   const fetchMock = server({
@@ -132,6 +131,11 @@ test('받은 확인 요청에 의견을 보내고, 원문 없이 위험 단계�
   expect(await screen.findByText((_, node) => node?.tagName === 'SPAN' && node.textContent === '엄마 님이 확인을 요청했어요.')).toBeInTheDocument()
   expect(screen.getByText('링크 클릭·접속 요구')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '위험 단계' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '확인한 문자' })).toBeInTheDocument()
+  const message = document.querySelector('.family-shared-message')!
+  expect(message.textContent).toBe('택배가 반송됐어요.\n<b>확인</b> https://example.invalid/a')
+  expect(message.querySelector('a, b')).toBeNull()
+  expect(screen.queryByText(/문자 원문은 오지 않았어요/)).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('radio', { name: '직접 입력하기' }))
   await userEvent.type(screen.getByRole('textbox', { name: '보낼 메시지' }), '전화할게요')
   await userEvent.click(screen.getByRole('button', { name: '의견 보내기' }))
@@ -141,7 +145,7 @@ test('받은 확인 요청에 의견을 보내고, 원문 없이 위험 단계�
 
 const noticeRequest = {
   id: 'notice-request', box: 'received', name: '엄마', risk_level: 'dangerous', factor_codes: ['IMPERSONATION'],
-  auto: false, created_at: '2026-11-30T01:00:00Z', expires_at: '2026-12-07T01:00:00Z', viewed_at: null, reply: null,
+  auto: false, content: null, created_at: '2026-11-30T01:00:00Z', expires_at: '2026-12-07T01:00:00Z', viewed_at: null, reply: null,
 }
 const noticeReply = { ...noticeRequest, id: 'notice-reply', box: 'sent', name: '우리 딸',
   reply: { choice: 'looks_dangerous', text: null, replied_at: '2026-11-30T02:00:00Z' } }

@@ -30,7 +30,7 @@ const summarySchema: z.ZodType<FamilySummary> = z.object({
 
 const requestSchema: z.ZodType<FamilyRequestItem> = z.object({
   id: z.string(), box: z.enum(['sent', 'received']), name: z.string(), risk_level: riskLevel,
-  factor_codes: z.array(factorCode), auto: z.boolean(), created_at: z.string(), expires_at: z.string(),
+  factor_codes: z.array(factorCode), auto: z.boolean(), content: z.string().nullable(), created_at: z.string(), expires_at: z.string(),
   viewed_at: z.string().nullable(),
   reply: z.object({ choice: z.enum(['looks_dangerous', 'looks_fine', 'custom']), text: z.string().nullable(), replied_at: z.string() }).nullable(),
 })
@@ -99,7 +99,7 @@ export const familyApi = {
   acceptInvite: (token: string, name: string) => call('POST', '/invites/accept', summarySchema, { token, name }),
   removeLink: (id: string) => call('DELETE', `/links/${encodeURIComponent(id)}`, summarySchema),
   setAutoAlert: (linkId: string | null) => call('PUT', '/auto-alert', summarySchema, { link_id: linkId }),
-  sendRequests: (body: { link_ids: string[]; risk_level: FamilyRequestItem['risk_level']; factor_codes: FactorCode[]; auto?: boolean }) =>
+  sendRequests: (body: { link_ids: string[]; risk_level: FamilyRequestItem['risk_level']; factor_codes: FactorCode[]; auto?: boolean; content?: string }) =>
     call('POST', '/requests', z.object({ request_ids: z.array(z.string()) }), body),
   listRequests: (box: 'sent' | 'received') =>
     call('GET', `/requests?box=${box}`, z.object({ items: z.array(requestSchema) })),

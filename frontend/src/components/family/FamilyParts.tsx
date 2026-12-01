@@ -32,6 +32,14 @@ export function Avatar({ name }: { name: string }) {
 }
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 보인다.
+// 가족이 직접 공유한 문자 원문. HTML로 해석하지 않고, 주소도 링크로 만들지 않는다.
+export function SharedMessage({ content }: { content: string }) {
+  return <>
+    <h3 className="family-subtitle">확인한 문자</h3>
+    <p className="family-shared-message">{content}</p>
+  </>
+}
+
 export function RiskChip({ level }: { level: RiskLevel }) {
   const display = riskLevels[level]
   return <span className={`family-risk-chip ${level}`}>

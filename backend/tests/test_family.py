@@ -230,16 +230,56 @@ def test_only_guardian_can_reply_and_others_cannot_read(family):
         "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": []}).status_code == 404
 
 
-def test_share_request_rejects_source_text_fields(family):
+def test_share_request_rejects_sender_number_and_snippets(family):
+    client, *_ = family
+    elder, _, link_id = connect(client)
+    for field in ("sender_number", "evidence", "url"):
+        response = client.post("/api/v1/family/requests", headers=elder, json={
+            "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], field: PRIVATE_TEXT})
+        assert response.status_code == 422
+        assert "PRIVATE" not in response.text
+
+
+def test_manual_share_sends_source_text_to_guardian(family):
+    client, _, sender, _, _ = family
+    elder, guardian, link_id = connect(client)
+    subscribe(client, guardian, "https://fcm.googleapis.com/fcm/send/test-guardian")
+    sender.sent.clear()
+    text = "엄마 나야\n이 계좌로 보내줘 https://private.invalid"
+    request_id = client.post("/api/v1/family/requests", headers=elder, json={
+        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": ["MONEY_REQUEST"],
+        "content": text}).json()["request_ids"][0]
+    assert client.get(f"/api/v1/family/requests/{request_id}", headers=guardian).json()["content"] == text
+    assert client.get(f"/api/v1/family/requests/{request_id}", headers=elder).json()["content"] == text
+    # 알림 문장에는 원문을 넣지 않는다.
+    assert "private.invalid" not in json.dumps(sender.sent, ensure_ascii=False)
+    assert "계좌" not in json.dumps(sender.sent, ensure_ascii=False)
+    # 빈 원문은 원문 없음으로 저장한다.
+    blank = client.post("/api/v1/family/requests", headers=elder, json={
+        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], "content": "  "}).json()["request_ids"][0]
+    assert client.get(f"/api/v1/family/requests/{blank}", headers=guardian).json()["content"] is None
+
+
+def test_share_content_length_is_limited(family):
     client, *_ = family
     elder, _, link_id = connect(client)
     response = client.post("/api/v1/family/requests", headers=elder, json={
-        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], "content": PRIVATE_TEXT})
+        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], "content": "가" * 10_001})
+    assert response.status_code == 422
+
+
+def test_auto_alert_never_carries_source_text(family):
+    client, _, _, _, path = family
+    elder, _, link_id = connect(client)
+    client.put("/api/v1/family/auto-alert", headers=elder, json={"link_id": link_id})
+    response = client.post("/api/v1/family/requests", headers=elder, json={
+        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], "auto": True, "content": PRIVATE_TEXT})
     assert response.status_code == 422
     assert "PRIVATE" not in response.text
+    assert "PRIVATE" not in "\n".join(sqlite3.connect(path).iterdump())
 
 
-def test_database_never_contains_source_text(family):
+def test_database_has_no_source_text_without_content(family):
     client, _, _, _, path = family
     elder, guardian, link_id = connect(client)
     analysis = client.post("/api/v1/analyses", json={"input_type": "text", "content": PRIVATE_TEXT}).json()
@@ -250,6 +290,32 @@ def test_database_never_contains_source_text(family):
     dump = "\n".join(sqlite3.connect(path).iterdump())
     for secret in ("PRIVATE", "010-1234-5678", "private.invalid", "secret=1"):
         assert secret not in dump
+
+
+def test_source_text_is_deleted_with_request(family):
+    client, _, _, clock, path = family
+    elder, _, link_id = connect(client)
+    client.post("/api/v1/family/requests", headers=elder, json={
+        "link_ids": [link_id], "risk_level": "dangerous", "factor_codes": [], "content": PRIVATE_TEXT})
+    assert "PRIVATE" in "\n".join(sqlite3.connect(path).iterdump())
+    clock.value += timedelta(days=7, seconds=1)
+    assert client.get("/api/v1/family/requests?box=sent", headers=elder).json()["items"] == []
+    assert "PRIVATE" not in "\n".join(sqlite3.connect(path).iterdump())
+
+
+def test_old_database_gets_content_column(tmp_path):
+    path = tmp_path / "old.db"
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE requests (id TEXT PRIMARY KEY, link_id TEXT NOT NULL, risk_level TEXT NOT NULL, "
+               "factor_codes TEXT NOT NULL, auto INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, "
+               "expires_at TEXT NOT NULL, viewed_at TEXT, reply_choice TEXT, reply_text TEXT, replied_at TEXT, "
+               "reply_seen_at TEXT)")
+    db.commit()
+    db.close()
+    FamilyStore(str(path)).close()
+    FamilyStore(str(path)).close()  # 두 번째 시작에서도 다시 추가하지 않는다.
+    columns = [row[1] for row in sqlite3.connect(path).execute("PRAGMA table_info(requests)")]
+    assert columns.count("content") == 1
 
 
 def test_requests_expire_after_retention(family):

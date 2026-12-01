@@ -211,6 +211,7 @@ export default function App() {
                   <div className="result-buttons">
                     <FamilyShare
                       result={analysis.result}
+                      content={analysis.content}
                       large={large}
                       go={go}
                     />

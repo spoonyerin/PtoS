@@ -2091,6 +2091,17 @@
             "type": "boolean",
             "title": "Auto"
           },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2132,6 +2143,7 @@
           "risk_level",
           "factor_codes",
           "auto",
+          "content",
           "created_at",
           "expires_at",
           "viewed_at",
@@ -2181,6 +2193,18 @@
             "type": "boolean",
             "title": "Auto",
             "default": false
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
           }
         },
         "additionalProperties": false,

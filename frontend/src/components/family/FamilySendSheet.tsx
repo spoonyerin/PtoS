@@ -5,15 +5,16 @@ import { useFamily } from '../../hooks/useFamily'
 import { factorLabels, relationLabels } from '../../family/labels'
 import { factorDisplay } from '../../resultPresentation'
 import { Icon } from '../Icons'
-import { Avatar, ReplyCard, RequestTimeline, RiskChip, WaitWarning } from './FamilyParts'
+import { Avatar, ReplyCard, RequestTimeline, RiskChip, SharedMessage, WaitWarning } from './FamilyParts'
 
-// 확인 요청에는 위험 단계와 위험 요소 코드만 넣는다. 원문·근거 구절·URL·보낸 번호·요청 id는 넣지 않는다.
+// 직접 공유하는 확인 요청에는 위험 단계, 위험 요소 코드, 분석한 원문을 넣는다(2026-12-02 사용자 결정).
+// 근거 구절·보낸 번호·사진·분석 요청 id는 넣지 않는다.
 export function factorCodes(result: AnalysisResponse): FactorCode[] {
   return [...new Set(result.evidence.map(item => item.factor_code))]
 }
 
-export function FamilySendSheet({ result, large, onClose, onOtherShare, go }: {
-  result: AnalysisResponse; large: boolean; onClose: () => void; onOtherShare: () => void; go: (hash: string) => void
+export function FamilySendSheet({ result, content, large, onClose, onOtherShare, go }: {
+  result: AnalysisResponse; content: string | null; large: boolean; onClose: () => void; onOtherShare: () => void; go: (hash: string) => void
 }) {
   const family = useFamily()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -45,7 +46,7 @@ export function FamilySendSheet({ result, large, onClose, onOtherShare, go }: {
     setPending(true)
     setError('')
     try {
-      const { request_ids } = await family.actions.sendRequests({ link_ids: selected, risk_level: result.risk_level, factor_codes: codes })
+      const { request_ids } = await family.actions.sendRequests({ link_ids: selected, risk_level: result.risk_level, factor_codes: codes, ...(content?.trim() ? { content } : {}) })
       await reload(request_ids)
     } catch (e) {
       setError(e instanceof Error ? e.message : '보내지 못했어요. 다시 시도해 주세요.')
@@ -69,7 +70,8 @@ export function FamilySendSheet({ result, large, onClose, onOtherShare, go }: {
           {codes.length
             ? <ul className="family-share-factors">{codes.map(code => <li key={code}><span className="factor-symbol"><img src={`/assets/${factorDisplay[code]?.icon ?? 'risk-people'}.svg`} alt="" /></span><strong>{factorLabels[code]}</strong></li>)}</ul>
             : <p>확인된 위험 신호가 없어요. 정상이라는 뜻은 아니에요.</p>}
-          <p className="hint">입력한 문자 원문, 링크 주소, 보낸 번호는 보내지 않아요.</p>
+          {content?.trim() && <SharedMessage content={content} />}
+          <p className="hint">{content?.trim() ? '입력한 문자 원문도 함께 보내요. 보낸 번호는 보내지 않아요.' : '보낸 번호는 보내지 않아요.'}</p>
         </section>
         <fieldset className="family-fieldset live-share-recipients">
           <legend className="field-label">누구에게 보낼까요?</legend>

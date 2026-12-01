@@ -1,8 +1,9 @@
 """가족 보호(발표 시연 한정) 저장소. 표준 라이브러리 sqlite3만 쓴다.
 
 저장하는 것: 기기 열쇠의 SHA-256, 시연용 가입 여부, 가족 연결(서로 부르는 호칭·관계), 초대 열쇠의 SHA-256,
-확인 요청(위험 단계·위험 요소 코드·시각), 가족 의견(고정 선택지 또는 100자 이하 직접 입력), 웹 푸시 구독 정보.
-저장하지 않는 것: 입력 원문, URL, 보낸 번호, 근거 구절, 전화번호, 분석 응답 전체.
+확인 요청(위험 단계·위험 요소 코드·시각, 사용자가 직접 공유할 때만 분석한 원문), 가족 의견(고정 선택지 또는
+100자 이하 직접 입력), 웹 푸시 구독 정보.
+저장하지 않는 것: 자동 알림의 원문, 사진, 보낸 번호, 근거 구절, 전화번호, 분석 응답 전체.
 확인 요청과 의견은 보관 기간(기본 7일, 임시)이 지나면 지운다. 초대는 24시간, 1회용이다.
 """
 
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS requests (
     risk_level TEXT NOT NULL,
     factor_codes TEXT NOT NULL,
     auto INTEGER NOT NULL DEFAULT 0,
+    content TEXT,
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,
     viewed_at TEXT,
@@ -137,6 +139,10 @@ class FamilyStore:
         if path != ":memory:":
             self._db.execute("PRAGMA journal_mode = WAL")
         self._db.executescript(SCHEMA)
+        # 2026-12-02 이전에 만든 DB에는 원문 칸이 없으므로 한 번만 추가한다.
+        columns = {row["name"] for row in self._db.execute("PRAGMA table_info(requests)")}
+        if "content" not in columns:
+            self._db.execute("ALTER TABLE requests ADD COLUMN content TEXT")
         self.purge()
 
     def close(self) -> None:
@@ -319,7 +325,7 @@ class FamilyStore:
 
     # ---- 확인 요청 ------------------------------------------------------
     def create_requests(self, device_id: str, link_ids: list[str], risk_level: str, factor_codes: list[str],
-                        auto: bool) -> list[tuple[str, str]]:
+                        auto: bool, content: str | None = None) -> list[tuple[str, str]]:
         """확인 요청을 만들고 (요청 id, 받는 기기 id) 목록을 돌려준다."""
         now = self._now()
         self.purge()
@@ -341,9 +347,9 @@ class FamilyStore:
                 if row is None:
                     raise FamilyError("NOT_FOUND")
                 request_id = str(uuid.uuid4())
-                db.execute("INSERT INTO requests (id, link_id, risk_level, factor_codes, auto, created_at, expires_at) "
-                           "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                           (request_id, link_id, risk_level, json.dumps(factor_codes), int(auto), _iso(now),
+                db.execute("INSERT INTO requests (id, link_id, risk_level, factor_codes, auto, content, created_at, expires_at) "
+                           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                           (request_id, link_id, risk_level, json.dumps(factor_codes), int(auto), content, _iso(now),
                             _iso(now + self.retention)))
                 created.append((request_id, row["guardian_id"]))
         return created
@@ -369,6 +375,7 @@ class FamilyStore:
             "risk_level": row["risk_level"],
             "factor_codes": json.loads(row["factor_codes"]),
             "auto": bool(row["auto"]),
+            "content": row["content"],
             "created_at": row["created_at"],
             "expires_at": row["expires_at"],
             "viewed_at": row["viewed_at"],

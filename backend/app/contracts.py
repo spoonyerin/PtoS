@@ -275,6 +275,22 @@ class FamilyShareRequest(BaseModel):
     risk_level: RiskLevel
     factor_codes: list[FactorCode] = Field(max_length=len(FactorCode))
     auto: bool = False
+    # 2026-12-02 계약 추가(발표 시연 한정, 사용자 결정, 팀 확정 필요): 사용자가 직접 공유할 때만 분석한 원문을 함께 보낸다.
+    # 자동 알림에는 넣지 않는다. 보낸 번호·사진·근거 구절은 여전히 받지 않는다.
+    content: str | None = Field(default=None, max_length=MAX_CONTENT_LENGTH)
+
+    @field_validator("content", mode="before")
+    @classmethod
+    def blank_content_is_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def no_content_in_auto_alert(self):
+        if self.auto and self.content is not None:
+            raise PydanticCustomError("INVALID_INPUT", "자동 알림에는 원문을 넣을 수 없어요.")
+        return self
 
 
 class FamilyShareResponse(BaseModel):
@@ -294,6 +310,7 @@ class FamilyRequestItem(BaseModel):
     risk_level: RiskLevel
     factor_codes: list[FactorCode]
     auto: bool
+    content: str | None
     created_at: datetime
     expires_at: datetime
     viewed_at: datetime | None

@@ -5,7 +5,7 @@ import { factorLabels, formatTime, replyLabels, replyText } from '../../family/l
 import { Avatar } from './FamilyParts'
 import { riskLevels } from '../../riskLevels'
 import { Icon } from '../Icons'
-import { FactorList, FamilyHeader, ReplyCard, RequestTimeline, RiskChip, WaitWarning } from './FamilyParts'
+import { FactorList, FamilyHeader, ReplyCard, RequestTimeline, RiskChip, SharedMessage, WaitWarning } from './FamilyParts'
 
 type Go = (hash: string, replace?: boolean) => void
 type Props = { go: Go; titleRef: Ref<HTMLHeadingElement> }
@@ -111,6 +111,7 @@ export function RequestPage({ id, go, titleRef }: Props & { id: string }) {
         {!item.reply && <WaitWarning />}
         <h3 className="family-subtitle">보낸 위험 요소</h3>
         <FactorList codes={item.factor_codes} level={item.risk_level} />
+        {item.content && <SharedMessage content={item.content} />}
         <button className="primary-button family-submit" onClick={() => go('')}><Icon name="home" />홈으로</button>
       </>}
     </main>
@@ -149,7 +150,9 @@ function ReceivedRequest({ item, onReplied }: { item: FamilyRequestItem; onRepli
       </div>
       <h3 className="family-subtitle">발견된 위험 요소</h3>
       <FactorList codes={item.factor_codes} level={item.risk_level} />
-      <p className="hint">개인정보 보호를 위해 문자 원문과 링크 주소는 보내지 않았어요. 자세한 내용은 직접 연락해서 물어봐 주세요.</p>
+      {item.content
+        ? <SharedMessage content={item.content} />
+        : <p className="hint">{item.auto ? '자동 알림이라 문자 원문은 오지 않았어요.' : '문자 원문은 오지 않았어요.'} 자세한 내용은 직접 연락해서 물어봐 주세요.</p>}
     </section>
     {item.reply ? <section className="family-panel" aria-labelledby="sent-reply">
       <h3 id="sent-reply">보낸 의견</h3>

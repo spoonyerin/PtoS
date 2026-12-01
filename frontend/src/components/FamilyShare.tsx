@@ -6,7 +6,7 @@ import { buildShareText } from '../shareResult'
 import { FamilySendSheet, factorCodes } from './family/FamilySendSheet'
 import { Icon } from './Icons'
 
-export function FamilyShare({ result, large, go }: { result: AnalysisResponse; large: boolean; go: (hash: string) => void }) {
+export function FamilyShare({ result, content, large, go }: { result: AnalysisResponse; content: string | null; large: boolean; go: (hash: string) => void }) {
   const family = useFamily()
   const [open, setOpen] = useState<false | 'family' | 'share'>(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -26,7 +26,7 @@ export function FamilyShare({ result, large, go }: { result: AnalysisResponse; l
       <Icon name="share" />가족에게 공유
     </button>
     {open === 'family' && createPortal(
-      <FamilySendSheet key={result.request_id} result={result} large={large} onClose={close} go={go}
+      <FamilySendSheet key={result.request_id} result={result} content={content} large={large} onClose={close} go={go}
         onOtherShare={() => setOpen('share')} />,
       document.body,
     )}
@@ -40,7 +40,7 @@ export function FamilyShare({ result, large, go }: { result: AnalysisResponse; l
 // 같은 결과를 두 번 자동으로 보내지 않도록 이번 화면에서 보낸 결과만 메모리에 기억한다(저장하지 않음).
 const autoSent = new Set<string>()
 
-// 사용자가 동의해 켠 경우에만, '위험' 결과를 고른 가족에게 자동으로 보낸다. 위험 단계와 위험 요소 코드만 보낸다.
+// 사용자가 동의해 켠 경우에만, '위험' 결과를 고른 가족에게 자동으로 보낸다. 위험 단계와 위험 요소 코드만 보내고 원문은 보내지 않는다.
 export function FamilyAutoAlert({ result }: { result: AnalysisResponse }) {
   const family = useFamily()
   const [message, setMessage] = useState('')

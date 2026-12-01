@@ -1,7 +1,8 @@
 """가족 보호 API (/api/v1/family, 발표 시연 한정, 팀 확정 필요, docs/FAMILY_SHARE.md).
 
 기기는 서버가 발급한 무작위 열쇠(Authorization: Bearer)로만 구분한다. 계정·전화번호·로그인은 없다.
-요청과 응답에 원문·URL·보낸 번호·근거 구절을 넣지 않는다. 오류 응답에는 고정 코드와 문장만 넣는다.
+사용자가 직접 공유한 확인 요청에만 분석한 원문을 담는다(2026-12-02, 자동 알림 제외). 보낸 번호·사진·근거 구절은
+넣지 않고, 웹 푸시와 오류 응답에는 고정 코드와 문장만 넣는다.
 """
 
 from __future__ import annotations
@@ -163,7 +164,8 @@ def register_family_routes(app: FastAPI, setup: FamilySetup,
     async def share(body: FamilyShareRequest, request: Request, background: BackgroundTasks):
         def action():
             codes = list(dict.fromkeys(code.value for code in body.factor_codes))
-            created = store.create_requests(device(request), body.link_ids, body.risk_level.value, codes, body.auto)
+            created = store.create_requests(device(request), body.link_ids, body.risk_level.value, codes, body.auto,
+                                          body.content)
             for request_id, guardian in created:
                 background.add_task(notifier.notify, guardian, "request", f"/#family/request/{request_id}")
             return FamilyShareResponse(request_ids=[request_id for request_id, _ in created])
