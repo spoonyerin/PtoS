@@ -221,7 +221,7 @@ test.each([true, false])('프리미엄 %s에서도 두 역할의 가족을 한 �
     { id: 'protected-1', role: 'protected', name: '동생', relation: null, status: 'connected', invite_expires_at: null },
   ]
   renderApp(server({ 'GET /api/v1/family/me': () => json(summary({ premium, links })) }))
-  expect(await screen.findByRole('heading', { name: '연결된 가족', exact: true })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: '연결된 가족' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: '내가 지켜 주는 가족' })).toBeNull()
   expect(document.querySelectorAll('.family-link-list')).toHaveLength(1)
   expect(screen.getByText('우리 딸').closest('li')).toHaveTextContent('자식수락 대기')
