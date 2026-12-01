@@ -64,3 +64,22 @@ test.each([
   expect(screen.getByRole('heading', { name: label })).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(level === 'insufficient_information' ? label : `${label}단계`)
 })
+
+test('문장 전체 비교 신호만으로 의심이면 정보 부족 문구 대신 서버 설명을 보여 준다', () => {
+  const explanation = '문장 전체가 사기 문자에서 자주 보이는 표현과 비슷해요. 어떤 부분 때문인지는 알 수 없고, 사기라고 확정한 것은 아니에요.'
+  render(<AnalysisResult result={{
+    ...result(null, false), risk_level: 'suspicious', policy_reason: 'MODEL_SIGNAL_ONLY',
+    risk_factors: [], evidence: [], explanation,
+  }} />)
+  const empty = document.querySelector('.empty-evidence') as HTMLElement
+  expect(within(empty).getByText('문장 전체가 사기 문자와 비슷해요.')).toBeInTheDocument()
+  expect(within(empty).getByText(explanation)).toBeInTheDocument()
+  expect(empty.querySelector('img')).toHaveAttribute('src', '/assets/status-suspicious.svg')
+  expect(screen.queryByText('확인된 위험 신호가 없어요.')).toBeNull()
+  expect(screen.queryByText(/정보가 부족해서/)).toBeNull()
+})
+
+test('정보 부족은 기존 빈 칸 문구를 유지한다', () => {
+  render(<AnalysisResult result={{ ...result(null, false), risk_level: 'insufficient_information', risk_factors: [], evidence: [] }} />)
+  expect(screen.getByText('확인된 위험 신호가 없어요.')).toBeInTheDocument()
+})

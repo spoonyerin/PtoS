@@ -19,6 +19,7 @@ export function AnalysisResult({
   const heading = useRef<HTMLHeadingElement>(null)
   const display = riskLevels[result.risk_level]
   const normal = result.risk_level === 'normal'
+  const elevated = result.risk_level === 'suspicious' || result.risk_level === 'dangerous'
   useEffect(() => {
     heading.current?.focus()
   }, [result.request_id])
@@ -97,6 +98,20 @@ export function AnalysisResult({
               )
             })}
           </ul>
+        ) : elevated ? (
+          // 의심·위험인데 원문 구절 근거가 없는 경우(문장 전체 비교 신호 등). 정보 부족 문구를 쓰지 않고
+          // 서버가 보낸 설명을 그대로 보여 준다. 화면에서 근거를 새로 만들지 않는다.
+          <div className="empty-evidence elevated-empty">
+            <span className="empty-symbol">
+              <img src={`/assets/${statusIcon}.svg`} alt="" />
+            </span>
+            <strong>
+              {result.policy_reason === 'MODEL_SIGNAL_ONLY'
+                ? '문장 전체가 사기 문자와 비슷해요.'
+                : '특정 표현을 짚지는 못했지만 조심할 점이 있어요.'}
+            </strong>
+            <p>{result.explanation}</p>
+          </div>
         ) : (
           <div className={`empty-evidence${normal ? ' normal-empty' : ''}`}>
             <span className="empty-symbol">

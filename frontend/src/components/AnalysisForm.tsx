@@ -162,7 +162,8 @@ export function AnalysisForm(props: Props) {
               {props.error}
             </p>
           )}
-          {url && <LlmReviewNotice />}
+          {/* 추가 검토는 문자 분석에서만 불린다. URL 직접 입력은 보내지 않는다. */}
+          {!url && <LlmReviewNotice />}
           <button
             className="primary-button analyze-button"
             type="submit"

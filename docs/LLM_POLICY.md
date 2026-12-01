@@ -10,11 +10,11 @@ PRD FR-04~05의 "근거가 충돌하거나 불확실할 때만 조건부 LLM 호
 
 | 바꾼 곳 | 내용 | 이유 |
 | --- | --- | --- |
-| `ReadyResponse` | `llm_review: "live" \| "off"` | 화면이 "가린 문장이 외부 AI 서비스로 전송될 수 있어요" 고지를 켜진 경우에 보여 준다. 키·주소·모델 이름은 넣지 않는다 |
+| `ReadyResponse` | `llm_review: "live" \| "off"` | 화면이 "가린 문장이 외부 AI 서비스로 전송될 수 있어요" 고지를 켜짐(`live`)이 확인된 경우에만 보여 준다. 키·주소·모델 이름은 넣지 않는다 |
 | `AnalysisStage.name` | `"llm_review"` | 단계의 수행·실패를 `analysis_stages`로 알린다. `CompositeAnalyzer`의 결과에만 있다 |
 
 - 단계 상태: 꺼짐 `not_connected`, 켜져 있지만 호출 조건에 해당하지 않음 `not_applicable`, 응답을 받음 `completed`, 시간 초과·오류·형식 오류·횟수 소진 `unavailable`(구분은 `limitations` 문장).
-- 화면: 문자·URL 입력 화면과 OCR 확인 단계의 분석 버튼 앞에 고지를 보인다. 꺼져 있다고 확인된 경우에만 숨긴다(상태 확인 실패는 켜져 있을 수 있어 보인다). `frontend/src/components/LlmReviewNotice.tsx`.
+- 화면: 문자 입력 화면과 OCR 확인 단계의 분석 버튼 앞에 고지를 보인다. 추가 검토를 부르지 않는 URL 직접 입력에는 보이지 않는다. 서버가 켜짐(`live`)을 알릴 때만 보이고 꺼짐·상태 확인 실패에는 숨긴다(2026-12-01 사용자 결정. 서버는 켜짐 조건이 모두 맞을 때만 전송기를 만든다). `frontend/src/components/LlmReviewNotice.tsx`.
 - `create_app`은 `create_llm_reviewer(os.environ)`로 켜는 조건을 확인하고, 로그에는 고정 코드(`LLM_REVIEW state=key_missing` 등)만 남긴다.
 
 ## 구조

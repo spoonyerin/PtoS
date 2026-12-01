@@ -33,7 +33,8 @@ test('각 분야의 기관 목록에서 안내와 공식 경로를 보고 선택
   }
   await user.click(screen.getByRole('button', { name: '가족 보호로 돌아가기' }))
   expect(onBack).toHaveBeenCalledOnce()
-})
+  // 6개 분야를 모두 눌러 보므로 전체 테스트를 함께 돌리면 기본 5초 제한에 닿는다.
+}, 20_000)
 
 test('별칭·공백·영문 대소문자로 검색하고 미검색 상태에서 복구한다', async () => {
   const user = userEvent.setup()

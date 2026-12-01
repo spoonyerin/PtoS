@@ -100,7 +100,7 @@ URL 평판 조회는 Google Safe Browsing API(hashes.search)를 사용한다. �
 - **출처 구분(현재 계약으로 가능, 계약 변경 없음):** `evidence[].source`가 `rule`과 `url_reputation`을 나누고, Google 출처 여부는 `urls[].reputation.provider == "google_safe_browsing_v5"`와 occurrence 좌표가 같은지로 판단한다. 모델 신호는 `evidence`가 아니다. 한계: `explanation`은 규칙 문장과 URL 문장을 이어 붙인 문자열이라, Google 표기는 설명문이 아니라 URL 결과와 URL 근거 옆에 붙인다. `Evidence`에 공급자 필드를 넣는 계약 변경은 중간점검 이후 검토 항목이다(HANDOVER).
 - **Google 표기:** 공급자가 Google이고 `malicious`이며 전체 해시가 검증된 URL과 그 근거에만 "Advisory provided by Google (Google 제공 경고)"와 고정 링크 `https://developers.google.com/safe-browsing/v4/advisory`를 붙인다. 규칙·모델 근거에는 붙이지 않는다. 링크 경로는 Permitted Use 문서가 가리키는 v4 경로이며, v5 전용 Advisory 페이지 유무는 미확인이다.
 - **한정 표현과 고지:** "위험한 사이트일 수 있다는 보고가 있어요", "Google은 정확한 정보를 제공하려 하지만, 위험한 사이트를 놓치거나 안전한 사이트를 위험으로 잘못 표시할 수 있어요. 안전을 보장하지 않아요."
-- **전송 안내:** 켜져 있거나 상태를 확인하지 못하면 문자·URL 입력과 OCR 확인 단계의 분석 버튼 앞에 "링크 주소는 그대로 보내지 않아요. 주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트인지 조회해요."를 보인다. 꺼짐이 확인되면 숨긴다. OCR 업로드 화면에는 없다(OCR은 Google로 보내지 않음).
+- **전송 안내 (2026-12-01):** 입력 화면의 안내 대신 홈 화면 하단 안내 한 줄(`DevelopmentNote.tsx`)로 알린다. 켜짐이면 "문자 속 링크는 주소에서 만든 일부 정보(해시)만 Google로 보내 위험 사이트 목록과 대조해요. Google 목록도 위험한 사이트를 놓치거나 안전한 사이트를 잘못 표시할 수 있어요.", 꺼짐이면 꺼져 있다고, 확인 실패면 확인하지 못했다고 알린다. 결과의 "자세히 보기" 링크 결과에도 Google 목록의 한계 문장이 붙는다.
 - 사용자 URL은 링크로 만들지 않는다. 화면의 외부 링크는 고정 Advisory 주소뿐이다.
 - 결과 제목 "위험"은 규칙과 평판을 합친 앱의 판정이다. Google 판정처럼 읽히는지는 사용성 검토에서 확인한다.
 
@@ -140,7 +140,7 @@ unset GOOGLE_SAFE_BROWSING_API_KEY PTOS_SAFE_BROWSING_MODE
 
 ## Windows에서 앱으로 확인하기
 
-- 기본(꺼짐): 키·모드 없이 서버를 띄우면 화면 상단에 "URL 평판 조회는 꺼져 있으며", URL 결과에 **평판 조회 미연결**이 보이고 전송 안내는 없다.
+- 기본(꺼짐): 키·모드 없이 서버를 띄우면 화면 상단에 "URL 평판 조회는 꺼져 있으며", 결과의 "자세히 보기" 링크 결과에 **위험 사이트 목록과 대조하지 않았어요**가 보이고, 홈 하단 안내는 꺼져 있다고 알린다.
 - 켜서 확인(실제 호출 발생): 위 `read -rs`·`export` 두 줄을 실행한 셸에서 백엔드를 시작한다. 상단 문구가 "켜져 있지만"으로 바뀌고 입력 화면에 전송 안내가 보인다. 테스트 URL을 분석해 Google 표기가 붙은 위험 가능성 경고가 나오는지 확인한다. 2026-10-28에 사용자가 문자 입력으로 수동 확인했다: 전송 안내가 분석 버튼 위에 보였고, 첫 조회는 시간 초과(1초)로 규칙 결과만 나왔으며, 약 1분 뒤 두 번째 조회에서 `malicious / full_hash_match`(`MALWARE`)와 Google 근거에만 Advisory 링크가 표시됐다([VALIDATION](SAFE_BROWSING_VALIDATION.md)). 자동 테스트가 아닌 수동 관찰이다. 끝나면 서버를 끄고 `unset`한다.
 
 ## 로컬 대안 (채택 안 함)
