@@ -66,7 +66,7 @@ export function AnalysisForm(props: Props) {
     props.onSubmit()
   }
   return (
-    <section className={`input-screen ${url ? 'url-screen' : props.inputType === 'text' ? 'text-screen' : ''}`}>
+    <section className={`input-screen ${url ? 'url-screen' : props.inputType === 'text' ? 'text-screen' : 'photo-screen'}`}>
       <p className="instruction-panel">
         {props.inputType === 'ocr_text'
           ? '의심스러운 문자 및 카카오톡 화면을 찍거나 캡처해주세요. ‘사진 선택하기’를 눌러 사진을 올려주세요.'

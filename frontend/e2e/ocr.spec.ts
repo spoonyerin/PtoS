@@ -180,7 +180,7 @@ test('가짜 OCR: 이미지 변경·취소 후 이전 확인과 결과를 제거
   })
   await expect(page.getByRole('checkbox')).toHaveCount(0)
   await expect(page.getByRole('textbox')).toHaveCount(0)
-  await page.getByRole('button', { name: '이미지 지우기 / 취소' }).click()
+  await page.getByRole('button', { name: '선택한 사진 삭제' }).click()
   await expect(page.getByAltText('선택한 스크린샷 미리보기')).toHaveCount(0)
 })
 

@@ -99,7 +99,7 @@ export function ScreenshotInput(props: Props) {
     props.onSubmit(text)
   }
   return (
-    <div>
+    <div className="screenshot-input">
       <div className={`upload-panel${preview ? ' has-preview' : ''}`}>
         <div className="upload-inner">
           {!preview && (
@@ -112,9 +112,9 @@ export function ScreenshotInput(props: Props) {
               <p>(사진, 스크린샷 등)</p>
             </>
           )}
-          <label className="upload-button" htmlFor="screenshot">
+          {!preview && <label className="upload-button" htmlFor="screenshot">
             사진 선택하기
-          </label>
+          </label>}
           <input
             ref={fileInput}
             id="screenshot"
@@ -128,42 +128,44 @@ export function ScreenshotInput(props: Props) {
             }}
           />
           {preview && (
-            <div>
-              <img
-                src={preview}
-                alt="선택한 스크린샷 미리보기"
-                style={{
-                  maxWidth: '100%',
-                  maxHeight: 400,
-                  objectFit: 'contain',
-                }}
-                onLoad={(event) => {
-                  if (
-                    event.currentTarget.naturalWidth *
-                      event.currentTarget.naturalHeight >
-                    MAX_PIXELS
-                  ) {
+            <>
+              <div className="photo-preview-stage">
+                <img
+                  src={preview}
+                  alt="선택한 스크린샷 미리보기"
+                  onLoad={(event) => {
+                    if (
+                      event.currentTarget.naturalWidth *
+                        event.currentTarget.naturalHeight >
+                      MAX_PIXELS
+                    ) {
+                      clear()
+                      setFileError(
+                        '2,000만 화소 이하로 줄여주세요. 또는 문자로 직접 입력해주세요.',
+                      )
+                    }
+                  }}
+                  onError={() => {
                     clear()
                     setFileError(
-                      '2,000만 화소 이하로 줄여주세요. 또는 문자로 직접 입력해주세요.',
+                      '이미지를 읽지 못했어요. 다시 저장해 올리거나 문자로 직접 입력해주세요.',
                     )
-                  }
-                }}
-                onError={() => {
-                  clear()
-                  setFileError(
-                    '이미지를 읽지 못했어요. 다시 저장해 올리거나 문자로 직접 입력해주세요.',
-                  )
-                }}
-              />
-              <button
-                type="button"
-                disabled={props.loading}
-                onClick={() => clear()}
-              >
-                이미지 지우기 / 취소
+                  }}
+                />
+                <button
+                  type="button"
+                  className="photo-remove"
+                  aria-label="선택한 사진 삭제"
+                  disabled={props.loading}
+                  onClick={() => clear()}
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
+              <button type="button" className="photo-reselect" disabled={props.loading} onClick={() => fileInput.current?.click()}>
+                <Icon name="photo" />다시 선택하기
               </button>
-            </div>
+            </>
           )}
         </div>
       </div>
@@ -180,7 +182,7 @@ export function ScreenshotInput(props: Props) {
         <button
           type="button"
           className="primary-button"
-          // 이 버튼은 글자 읽기(OCR)만 한다. 위험 분석으로 오해하지 않도록 보이는 글자와 이름을 같게 둔다.
+          // First read the image; the review form still requires confirmation before risk analysis.
           aria-label={ocr.loading ? '글자 읽는 중…' : '사진 글자 읽기'}
           disabled={!file || ocr.loading || props.loading}
           onClick={() => {
