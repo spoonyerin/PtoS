@@ -1542,7 +1542,7 @@ dialog::backdrop {
 .guide-header { gap: 10px; }
 .guide-header h1 { font-size: 1.35em; }
 .official-guide-main { padding: 4px 24px 28px; word-break: keep-all; overflow-wrap: anywhere; }
-.guide-search { width: 100%; border: 0; border-radius: 10px; min-height: 52px; padding: 14px 16px; background: var(--panel); font-size: .9em; margin-bottom: 24px; }
+.guide-search { display: block; width: 100%; border: 0; border-radius: 10px; min-height: 52px; padding: 14px 16px; background: var(--panel); font-size: .9em; margin-bottom: 16px; }
 .official-guide-main h2 { font-size: 1.1em; line-height: 1.4; margin: 0 0 14px; }
 .guide-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .guide-category-grid button { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 14px; border: 1px solid #d6d6d6; border-radius: 10px; min-height: 146px; background: white; }
@@ -1556,7 +1556,7 @@ dialog::backdrop {
 .guide-add { text-align: center; margin: 22px 0; font-size: .8em; color: #48566c; }
 .guide-add button { color: var(--navy); background: transparent; font-size: inherit; text-decoration: underline; padding: 8px 0; font-weight: 700; }
 .guide-help { font-size: .9em; color: #48566c; }
-.guide-carriers { display: grid; gap: 12px; margin-top: 20px; }
+.guide-carriers { display: grid; gap: 12px; margin-top: 0; }
 .guide-carriers button { min-height: 54px; background: white; border: 1px solid #d6d6d6; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; text-align: left; font-weight: 700; }
 .guide-category-grid button[aria-pressed='true'],
 .guide-category-grid button:active,
