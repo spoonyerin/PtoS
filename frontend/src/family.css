@@ -769,3 +769,10 @@
   .family-protect-main .family-menu .family-row { padding-inline: 16px; gap: 8px; }
   .family-protect-main .family-chip { padding-inline: 8px; }
 }
+
+/* Edge-to-edge record tabs, with a single selection line like the Figma design. */
+.family-records-main { --records-gutter: 24px; padding-top: 0; padding-inline: var(--records-gutter); }
+.family-records-main .family-tabs { margin-inline: calc(-1 * var(--records-gutter)); padding: 0; gap: 0; border-radius: 0; border-bottom: 0; background: linear-gradient(to top, #d6d6d6 1px, white 1px); }
+.family-records-main .family-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; margin: 0; padding: 14px 8px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #666; font-weight: 400; box-shadow: none; }
+.family-records-main .family-tabs button.selected { color: var(--navy); border-bottom-color: var(--navy); font-weight: 700; box-shadow: none; }
+@media (max-width: 360px) { .family-records-main { --records-gutter: 16px; } }

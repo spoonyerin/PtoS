@@ -45,7 +45,7 @@ export function RecordsPage({ box, go, titleRef }: Props & { box: 'sent' | 'rece
   ]
   return <>
     <FamilyHeader title="가족 보호 기록" onBack={() => go('family')} titleRef={titleRef} />
-    <main id="main" tabIndex={-1} className="flow-main family-main">
+    <main id="main" tabIndex={-1} className="flow-main family-main family-records-main">
       <div className="family-tabs" role="tablist" aria-label="기록 종류">
         {tabs.map(tab => <button key={tab.box} role="tab" aria-selected={box === tab.box}
           className={box === tab.box ? 'selected' : ''} onClick={() => go(`family/records/${tab.box}`, true)}>
