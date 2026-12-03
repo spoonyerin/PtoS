@@ -47,7 +47,7 @@ export const guideCategories: GuideCategory[] = [
     "id": "other",
     "name": "기타",
     "description": "쇼핑·계정·공공요금 안내 확인 방법",
-    "asset": null,
+    "asset": "icon-···.svg",
     "selectionLabel": "서비스·기관"
   }
 ]

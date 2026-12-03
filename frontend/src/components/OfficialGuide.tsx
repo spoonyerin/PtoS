@@ -51,7 +51,7 @@ export function OfficialGuide({ onBack }: { onBack: () => void }) {
       {!category ? <>
         <h2>{query ? '검색한 기관·서비스' : '어떤 분야인가요?'}</h2>
         {query ? organizationList(results, true) : <div className="guide-category-grid">{guideCategories.map(item => <button key={item.id} aria-pressed={selectedCategory === item.id} onClick={() => { setSelectedCategory(item.id); setCategoryId(item.id); setSearch('') }}>
-          <span className="guide-category-top"><span className="guide-category-icon">{item.asset ? <span style={{ maskImage: `url('/assets/${item.asset}')`, WebkitMaskImage: `url('/assets/${item.asset}')` }} /> : '•••'}</span><Icon name="chevron" /></span>
+          <span className="guide-category-top"><span className="guide-category-icon">{item.asset ? <span style={{ maskImage: `url('/assets/${encodeURIComponent(item.asset)}')`, WebkitMaskImage: `url('/assets/${encodeURIComponent(item.asset)}')` }} /> : '•••'}</span><Icon name="chevron" /></span>
           <strong>{item.name}</strong><small>{item.description}</small>
         </button>)}</div>}
         {query && !results.length && <p className="guide-help">일치하는 기관이 없어요. 다른 이름으로 검색하거나 기관 추가를 요청해 주세요.</p>}

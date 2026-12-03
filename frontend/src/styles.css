@@ -1546,7 +1546,7 @@ dialog::backdrop {
 .guide-search { display: block; width: 100%; border: 0; border-radius: 10px; min-height: 52px; padding: 14px 16px; background: var(--panel); font-size: .9em; margin-bottom: 16px; }
 .official-guide-main h2 { font-size: 1.1em; line-height: 1.4; margin: 0 0 14px; }
 .guide-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.guide-category-grid button { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 14px; border: 1px solid #d6d6d6; border-radius: 10px; min-height: 146px; background: white; }
+.guide-category-grid button { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 14px; border: 1px solid #d6d6d6; border-radius: 10px; min-height: 146px; background: white; color: #111; }
 .guide-category-grid button:focus-visible { border-color: var(--navy); }
 .guide-category-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .guide-category-top > svg { width: 16px; color: #888; }
@@ -1558,7 +1558,7 @@ dialog::backdrop {
 .guide-add button { color: var(--navy); background: transparent; font-size: inherit; text-decoration: underline; padding: 8px 0; font-weight: 700; }
 .guide-help { font-size: .9em; color: #48566c; }
 .guide-carriers { display: grid; gap: 12px; margin-top: 0; }
-.guide-carriers button { min-height: 54px; background: white; border: 1px solid #d6d6d6; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; text-align: left; font-weight: 700; }
+.guide-carriers button { min-height: 54px; background: white; border: 1px solid #d6d6d6; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; text-align: left; font-weight: 700; color: #111; }
 .guide-category-grid button[aria-pressed='true'],
 .guide-category-grid button:active,
 .guide-carriers button[aria-pressed='true'],
